@@ -233,7 +233,7 @@ const WEEKS=[
  {tip:()=>'Última semana del mes. El jueves tomamos la foto de progreso en cabina, si nos diste permiso.',ask:'¿Cómo te sientes con el plan?',answers:[['Me gusta, sigo','sigo'],['Necesito ajustarlo','ajustar'],['Quiero pausar','pausar']]},
 ];
 async function runWeek(w){
-  const g=GOALS[S.goal];S.week=w;const wk={n:w,session:!!(S.plan.sessions[w-1]&&S.plan.sessions[w-1].name.indexOf('sesión')>=0)};S.weeks.push(wk);S.waitingWeekAnswer=w;renderAll();
+  const g=GOALS[S.goal];S.week=w;const wk={n:w,session:!!S.plan.sessions[w-1]};S.weeks.push(wk);S.waitingWeekAnswer=w;renderAll();
   chat('sys',`— Semana ${w} · jueves —`);
   if(wk.session){await agentSay(`Recordatorio: ${S.plan.sessions[w-1].name.split(' · sesión')[0]} el ${S.plan.sessions[w-1].when}. Llega sin cremas en la zona. ¿Confirmas?`,500);traceAdd('<span class="tool">send_template</span> recordatorio de sesión · utility · 0.008 USD');}
   await agentSay(WEEKS[w-1].tip(g),600);
@@ -243,7 +243,6 @@ async function runWeek(w){
 async function weekAnswer(w,label,val){
   chat('client',label);const wk=S.weeks[w-1];
   if(w===2){wk.adh=parseInt(val,10);wk.rituals=label;}else wk.feel=label;
-  if(wk.session)wk.session=true;
   traceAdd(`<span class="tool">record_checkin</span> semana ${w}: ${esc(label)}`);
   if(val==='irrita'||val==='duda'){slackCard({cls:'medico',from:'Compañera de autocuidado',title:(val==='irrita'?'Piel irritada':'Duda para la especialista')+' · '+S.name+' · semana '+w,body:val==='irrita'?'La clienta reporta irritación tras la sesión. Respuesta propuesta lista; nada se envía sin ti.':'La clienta tiene una pregunta para Ana. Respuesta propuesta lista.',editable:val==='irrita'?'Hola, soy Ana. Gracias por avisar: es normal una rojez leve las primeras 24 h, pero si hay ardor o dura más, pausa el ritual con ácidos y nos vemos antes de la próxima sesión. ¿Me mandas una foto de la zona?':'Hola, soy Ana. Cuéntame tu duda por aquí y la resolvemos antes del jueves.',buttons:[{label:'Aprobar y enviar como Ana',ok:true,on:(t)=>{chat('team',t,'Ana · especialista');traceAdd('<span class="hum">Ana</span> respondió a la clienta');renderAll();}}]});
     traceAdd('<span class="tool">handoff_to_human</span> → tarjeta para Ana');await agentSay('Gracias por contarme. Eso lo ve Ana directamente; te responde ella hoy mismo por aquí.',500);}
@@ -259,20 +258,37 @@ function monthSummary(){
   S.stage=4;S.summaryDone=true;const done=S.weeks.filter(w=>w.session).length;const adh=S.weeks.find(w=>w.adh!=null);const g=GOALS[S.goal];
   const feel=S.weeks.map(w=>w.feel).filter(Boolean).slice(-1)[0]||'—';
   const html=`<h3>Resumen del mes <small>${esc(MONTHS[TODAY.getMonth()])} · ${esc(S.name)}</small></h3><div class="sum"><div><div class="v">${done}</div><div class="k">sesiones hechas</div></div><div><div class="v">${adh?adh.adh+'%':'—'}</div><div class="k">ritual en casa</div></div><div><div class="v">4</div><div class="k">check-ins</div></div><div><div class="v">${S.photoConsent?'1':'0'}</div><div class="k">foto de progreso</div></div></div>
-    <p><b>Cómo se siente:</b> ${esc(feel)}. <b>Siguiente mes:</b> ${g.treat&&S.health!=='emb'?`continuar con ${esc(g.treat.name)} (${g.treat.n-done} sesiones restantes)`:'un ritual de cabina y valoración con Ana'}; ${adh&&adh.adh<50?'ritual más corto y a la misma hora':'mantener el ritual'}.</p>
-    <div class="note" style="background:var(--blush);border-radius:8px;padding:8px 10px;color:var(--ink)"><b>Membresía Autocuidado (ejemplo):</b> plan personal, compañera entre visitas, un ritual de cabina al mes y prioridad de agenda · $1,490 MXN al mes. Se propone solo si el mes fue bueno; Ana decide.</div>`;
+    <p><b>Cómo se siente:</b> ${esc(feel)}. <b>Sesiones en cabina:</b> ${done?done:'ninguna todavía'}. <b>Siguiente mes:</b> ${g.treat&&S.health!=='emb'?`continuar con ${esc(g.treat.name)} (${g.treat.n-done} sesiones restantes)`:'un ritual de cabina y valoración con Ana'}; ${adh&&adh.adh<50?'ritual más corto y a la misma hora':'mantener el ritual'}.</p>
+    <div class="note" style="background:var(--blush);border-radius:8px;padding:8px 10px;color:var(--ink)"><b>Membresía Autocuidado (ejemplo):</b> plan personal, compañera entre visitas, un ritual de cabina al mes y prioridad de agenda · $1,490 MXN al mes. Se propone solo si el mes fue bueno; Ana decide.</div><p class="note" id="memDecision">Decisión de la clienta: pendiente.</p>`;
   $('summary').hidden=false;$('summary').innerHTML=html;
-  slackCard({cls:'sage',from:'Compañera de autocuidado',title:'Resumen del mes · '+S.name,body:`${done} sesiones, ritual ${adh?adh.adh+'%':'—'}, se siente: ${feel}. Propuesta: continuar y ofrecer membresía. ¿Lo mando?`,buttons:[{label:'Revisado, enviar',ok:true,on:async()=>{await agentSay(`${S.name}, cerramos tu primer mes 🌿 ${done} sesiones hechas y tu ritual en marcha. Ana propone seguir con el plan; si te gusta cómo va, tenemos una membresía que incluye todo esto y un ritual de cabina al mes. Sin prisa: cuéntame cuando quieras.`);traceAdd('<span class="hum">Ana</span> aprobó el resumen → enviado por WhatsApp');}}]});
+  slackCard({cls:'sage',from:'Compañera de autocuidado',title:'Resumen del mes · '+S.name,body:`${done} sesiones, ritual ${adh?adh.adh+'%':'—'}, se siente: ${feel}. Propuesta: continuar y ofrecer membresía. ¿Lo mando?`,buttons:[{label:'Revisado, enviar',ok:true,on:async()=>{await agentSay(`${S.name}, cerramos tu primer mes 🌿 ${done?done+(done===1?' sesión hecha':' sesiones hechas'):'Sin sesiones en cabina todavía'} y tu ritual en marcha. Ana propone seguir con el plan.`);traceAdd('<span class="hum">Ana</span> aprobó el resumen → enviado por WhatsApp');await offerMembership();}}]});
   traceAdd('<span class="tool">month_summary</span> sesiones, adherencia, check-ins → resumen en #autocuidado');renderAll();
 }
 
+async function offerMembership(){
+  pcard('Membresía Autocuidado · ejemplo',['Tu plan personal, siempre al día','La compañera entre visitas','Un ritual de cabina al mes','Prioridad de agenda y recordatorios','$1,490 MXN al mes · cancelas cuando quieras']);
+  await agentSay('Si te gusta cómo va, tenemos una membresía que incluye todo esto. Sin prisa: dime qué prefieres.',500);
+  renderChips([{label:'Sí, quiero la membresía',on:()=>membership('si')},{label:'Cuéntame más',on:()=>membership('mas')},{label:'Ahora no',on:()=>membership('no')}]);
+  traceAdd('<span class="tool">offer</span> membresía propuesta tras resumen aprobado');
+}
+async function membership(kind){
+  const labels={si:'Sí, quiero la membresía',mas:'Cuéntame más',no:'Ahora no'};chat('client',labels[kind]);
+  const dec=$('memDecision');
+  if(kind==='mas'){await agentSay('Claro. La membresía se cobra cada mes y la puedes cancelar cuando quieras; incluye tu plan actualizado, mis mensajes entre visitas, un ritual de cabina al mes y prioridad para elegir horario. Las sesiones con equipo se pagan aparte, con precio de paquete.',600);
+    renderChips([{label:'Sí, quiero la membresía',on:()=>membership('si')},{label:'Ahora no',on:()=>membership('no')}]);return;}
+  if(kind==='no'){await agentSay('Perfecto, sin prisa. Tu plan sigue igual y te escribo el próximo jueves como siempre 🌿',500);if(dec)dec.textContent='Decisión de la clienta: lo pensará; el plan sigue sin membresía.';traceAdd('<span class="tool">record_decision</span> membresía: ahora no · seguimiento normal');renderChips([]);return;}
+  await agentSay('¡Qué alegría! Te dejo el link del primer mes; en cuanto se confirme, Ana te reserva el ritual de cabina y tu agenda queda con prioridad.',500);
+  traceAdd('<span class="tool">payment_link</span> membresía · primer mes · $1,490 MXN');
+  pcard('Pago · Membresía Autocuidado',['Primer mes · $1,490 MXN','Se renueva cada mes · cancelas cuando quieras']);
+  renderChips([{label:'Pagar con tarjeta (simulado)',on:async()=>{chat('client','Pagar con tarjeta (simulado)');chat('sys','Pago recibido · membresía activa desde hoy');if(dec)dec.textContent='Decisión de la clienta: membresía activa · primer mes pagado.';S.plan.membership=true;slackCard({cls:'sage',from:'Compañera de autocuidado',title:'Membresía activada · '+S.name,body:'Primer mes pagado. Reservar ritual de cabina y marcar prioridad de agenda.',buttons:[{label:'Ritual reservado',ok:true,on:()=>traceAdd('<span class="hum">Ana</span> reservó el ritual de cabina')}]});traceAdd('<span class="tool">webhook de pago</span> membresía activa → core.memberships');await agentSay('Listo, ya eres parte de Autocuidado Pandora 💜 Te escribo el jueves con tu ritual de cabina agendado.',500);renderAll();renderChips([]);}}]);
+}
 $('btnReset').addEventListener('click',()=>{start();});
 window.addEventListener('error',e=>{$('selftest').textContent+=' JSERROR:'+e.message;});
 start();
 if(FAST){(async()=>{try{await wait(0);await answer('goal','abdomen');await answer('time','15');await answer('routine','basica');await answer('health','ok');
   const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);const c=S.cards.find(x=>x.title.indexOf('Plan para revisar')>=0);await approve(c.editable+' Revisar tatuaje.');S.photoConsent=true;if(STOP<=1){renderAll();return;}
   for(let w=1;w<=4;w++){await runWeek(w);await weekAnswer(w,WEEKS[w-1].answers[w===2?1:0][0],WEEKS[w-1].answers[w===2?1:0][1]);}
-  monthSummary();$('selftest').textContent+=' OK stage='+S.stage+' weeks='+S.weeks.length+' cards='+S.cards.length+' sessions='+S.plan.sessions.length+' msgs='+S.msgs.length+' summary='+(!$('summary').hidden);}catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}})();}
+  monthSummary();const sc=S.cards.find(x=>x.title.indexOf('Resumen del mes')===0);await sc.buttons[0].on();await membership('mas');await membership('si');const pay=document.querySelector('#chips button');if(pay)pay.click();await wait(0);$('selftest').textContent+=' member='+(S.plan.membership===true)+' cardsAfter='+S.cards.length+' OK stage='+S.stage+' weeks='+S.weeks.length+' cards='+S.cards.length+' sessions='+S.plan.sessions.length+' msgs='+S.msgs.length+' summary='+(!$('summary').hidden);}catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}})();}
 })();
 </script>
 </body></html>
