@@ -34,6 +34,7 @@ button:focus-visible{outline:2px solid var(--orchid);outline-offset:2px}
 .btn.ok{background:var(--sage);color:#fff;border-color:var(--sage)}
 .btn.plum{background:var(--plum);color:#fff;border-color:var(--plum)}
 .btn.no{color:var(--bad)}
+.btn.on{border-color:var(--orchid);background:var(--blush)}
 .btn.sm{font-size:12px;padding:5px 9px;border-radius:7px}
 .btn[disabled]{opacity:.5;cursor:default}
 .scan{list-style:none;padding:0;margin:8px 0;font-size:13px}
@@ -252,6 +253,7 @@ function buildVariants(idea){
     caption:`${idea.hook} ✨ ${idea.points[0]}. ${idea.price?idea.price+' ':''}${idea.cta}.\n\n${DISCLAIMER}\n\n${idea.tags}`};
   const C={key:'C',name:'Dato o mito',art:'c',photo:0,hook:idea.hook,big:idea.big,bestTime:'martes 19:00',
     caption:`¿Sabías que ${idea.points[1].charAt(0).toLowerCase()+idea.points[1].slice(1)}? ${idea.points[2]}. ${idea.cta}.\n\n${idea.tags}`};
+  [A,B,C].forEach(v=>{v.base={caption:v.caption,hook:v.hook,photo:v.photo||0};v.flags={};});
   return [A,B,C];
 }
 function artHTML(v,idea){
@@ -260,11 +262,19 @@ function artHTML(v,idea){
   if(v.art==='b')return `<div class="art b ph ${ph}"><span class="brandmark">Pandora Beauty Lab</span><span class="tag">Foto real · cabina · permiso ✓</span><div class="box"><span class="k">${esc(idea.title)}</span><div class="h">${esc(v.hook)}</div></div></div>`;
   return `<div class="art c ph ${ph}"><span class="brandmark">Pandora Beauty Lab</span><div class="cardc"><div class="big">${esc(v.big||'')}</div><div class="h">${esc(v.hook)}</div><div class="rule"></div></div></div>`;
 }
+function stripPrice(c){return c.replace(/\$[\d,]+ MXN[^.]*\.\s?/g,'').replace(/Paquete de [^.]*\.\s?/g,'').replace(/Sesión: [^.]*\.\s?/g,'').replace(/Axilas, [^.]*\.\s?/g,'');}
+const CHANGES=[['corto','Más corto'],['precio','Sin precio'],['gancho','Otro gancho'],['foto','Otra foto']];
 function applyChange(v,kind){
-  if(kind==='corto'){const first=v.caption.split(/(?<=[.!?])\s/)[0];v.caption=`${first}\n\n${S.idea.cta}.\n\n${S.idea.tags}`;v.changed=(v.changed||[]).concat('más corto');}
-  if(kind==='precio'){v.caption=v.caption.replace(/\$[\d,]+ MXN[^.]*\.\s?/g,'').replace(/Paquete de [^.]*\.\s?/g,'').replace(/Sesión: [^.]*\.\s?/g,'').replace(/Axilas, [^.]*\.\s?/g,'');v.changed=(v.changed||[]).concat('sin precio');}
-  if(kind==='gancho'){v.hook=v.hook===S.idea.hook?S.idea.alt:S.idea.hook;v.changed=(v.changed||[]).concat('otro gancho');}
-  if(kind==='foto'){v.photo=((v.photo||0)+1)%2;v.changed=(v.changed||[]).concat('otra foto');}
+  v.flags=v.flags||{};v.base=v.base||{caption:v.caption,hook:v.hook,photo:v.photo||0};
+  v.flags[kind]=!v.flags[kind];
+  let cap=v.base.caption;
+  if(v.flags.precio)cap=stripPrice(cap);
+  if(v.flags.corto){const first=cap.split(/(?<=[.!?])\s/)[0];cap=`${first}\n\n${S.idea.cta}.\n\n${S.idea.tags}`;}
+  v.caption=cap;
+  v.hook=v.flags.gancho?S.idea.alt:S.idea.hook;
+  v.photo=(v.base.photo+(v.flags.foto?1:0))%2;
+  const on=CHANGES.filter(([k])=>v.flags[k]).map(([,l])=>l.toLowerCase());
+  if(on.length)v.changed=on;else delete v.changed;
 }
 function metricsFor(v,idea,stage){
   const seed=(idea.title.length*7+v.key.charCodeAt(0)*13)%97;
@@ -290,7 +300,7 @@ function renderStage(){
       d.innerHTML=`<div class="vn"><span>Propuesta ${v.key} · ${esc(v.name)}</span><span>${esc(v.bestTime)}</span></div>${artHTML(v,S.idea)}<div class="cap">${esc(v.caption)}</div><div class="checks">✓ sin promesas médicas · ✓ foto con permiso · ✓ aviso · ✓ tono Pandora${v.changed?' · cambios: '+esc(v.changed.join(', ')):''}</div>`;
       const b=document.createElement('div');b.className='btns';
       const ok=document.createElement('button');ok.type='button';ok.className='btn ok sm';ok.textContent='Elegir y enviar a aprobación';ok.addEventListener('click',()=>chooseVariant(v));b.appendChild(ok);
-      [['corto','Más corto'],['precio','Sin precio'],['gancho','Otro gancho'],['foto','Otra foto']].forEach(([k,l])=>{const c=document.createElement('button');c.type='button';c.className='btn sm';c.textContent=l;c.addEventListener('click',()=>{applyChange(v,k);traceAdd(`<span class="tool">render_template</span> propuesta ${v.key} · cambio: ${esc(l.toLowerCase())}`);renderStage();});b.appendChild(c);});
+      CHANGES.forEach(([k,l])=>{const c=document.createElement('button');c.type='button';c.className='btn sm'+(v.flags&&v.flags[k]?' on':'');c.textContent=(v.flags&&v.flags[k]?'✓ ':'')+l;c.addEventListener('click',()=>{applyChange(v,k);traceAdd(`<span class="tool">render_template</span> propuesta ${v.key} · ${v.flags[k]?'cambio':'deshecho'}: ${esc(l.toLowerCase())}`);renderStage();});b.appendChild(c);});
       d.appendChild(b);box.appendChild(d);});return;}
   if(S.stage===4){st.innerHTML=`<div class="panel"><span class="agent gold">Community manager</span><h3>Esperando aprobación</h3><p>La propuesta ${esc(S.variant.key)} está en Slack, en <b>#contenido</b>, con vista previa y tres botones. Nada se publica sin ese clic. Aprueba o rechaza en la columna de la derecha.</p>${igHTML(S.variant,S.idea,null)}</div>`;return;}
   if(S.stage===5){st.innerHTML=`<div class="panel"><span class="agent gold">Community manager</span><h3>Programado y publicado <small>${esc(S.published.label)}</small></h3><p>Publicado en Instagram a la hora con mejor respuesta histórica para este formato. Usa «+48 h» y «+2 semanas» arriba para ver qué pasó.</p>${igHTML(S.variant,S.idea,S.published)}</div>`;return;}
@@ -366,7 +376,7 @@ $('btn48').addEventListener('click',sim48);$('btn2w').addEventListener('click',s
 $('btnReset').addEventListener('click',()=>{S=fresh();renderAll();});
 window.addEventListener('error',e=>{$('selftest').textContent+=' JSERROR:'+e.message;});
 S=fresh();renderAll();
-if(FAST){(async()=>{try{const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);await runResearch(TOPICS[0]);if(STOP<=2)return;await chooseIdea(TOPICS[0].ideas[0]);applyChange(S.variants[1],'precio');if(STOP<=3)return;chooseVariant(S.variants[0]);approve();sim48();sim2w();
+if(FAST){(async()=>{try{const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);await runResearch(TOPICS[0]);if(STOP<=2)return;await chooseIdea(TOPICS[0].ideas[0]);applyChange(S.variants[1],'precio');applyChange(S.variants[0],'corto');applyChange(S.variants[0],'corto');applyChange(S.variants[0],'gancho');applyChange(S.variants[0],'gancho');applyChange(S.variants[0],'gancho');$('selftest').textContent+=' restored='+(S.variants[0].caption===S.variants[0].base.caption)+' changed='+JSON.stringify(S.variants[0].changed);if(STOP<=3)return;chooseVariant(S.variants[0]);approve();sim48();sim2w();
   $('selftest').textContent+=' OK stage='+S.stage+' cards='+S.cards.length+' posts='+S.posts.length+' learn='+S.learn.length+' reach='+S.metrics.reach+' pricegone='+(S.variants[1].caption.indexOf('MXN')<0);}catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}})();}
 })();
 </script>
