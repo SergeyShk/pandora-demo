@@ -150,8 +150,7 @@ h1 em{font-style:italic;color:var(--orchid)}
   <section class="col">
     <h2>Lo que ve el equipo</h2>
     <div class="panel">
-      <h3>Slack · #recepcion <small>aprobaciones y escalaciones</small></h3>
-      <div class="slack-head"><span class="dot"></span> Pandora · app</div>
+      <h3>Slack <small>#recepcion · aprobaciones y escalaciones · #reseñas · reseñas y respuestas</small></h3>
       <div id="cards"><p class="empty">Aquí aparecen las tarjetas cuando la recepcionista necesita a una persona: preguntas de salud, descuentos, quejas, cuestionarios para revisar.</p></div>
     </div>
     <div class="panel">
@@ -295,9 +294,11 @@ function renderChat(){
 }
 function renderCards(){
   const box=$('cards');
-  if(!S.cards.length){box.innerHTML='<p class="empty">Aquí aparecen las tarjetas cuando la recepcionista necesita a una persona: preguntas de salud, descuentos, quejas, cuestionarios para revisar.</p>';return;}
+  if(!S.cards.length){box.innerHTML='<p class="empty">#recepcion: tarjetas cuando la recepcionista necesita a una persona (salud, descuentos, quejas, cuestionarios). #reseñas: cada reseña nueva y su respuesta.</p>';return;}
   box.innerHTML='';
-  [...S.cards].reverse().forEach(c=>{
+  const chans=Object.keys(CHANNELS).filter(ch=>S.cards.some(c=>c.channel===ch));
+  chans.forEach(ch=>{const hd=document.createElement('div');hd.className='slack-head';hd.innerHTML=`<span class="dot"></span> ${esc(ch)} · ${esc(CHANNELS[ch])}`;box.appendChild(hd);
+  [...S.cards].filter(c=>c.channel===ch).reverse().forEach(c=>{
     const d=document.createElement('div');d.className='scard '+c.category+(c.done?' done':'');
     d.innerHTML=`<div class="h"><span>${esc(c.channel)}</span><span>${esc(c.time)}</span></div><div class="t">${esc(c.title)}</div><div>${esc(c.body)}</div>`;
     if(c.suggested!=null&&!c.done){
@@ -316,7 +317,7 @@ function renderCards(){
     }
     if(c.done){const s=document.createElement('div');s.className='note';s.textContent='Resuelta · '+(c.result||'')+' · registrado en la memoria';d.appendChild(s);}
     box.appendChild(d);
-  });
+  });});
 }
 function renderInbox(){
   const ul=$('inbox');ul.innerHTML='';
@@ -361,6 +362,7 @@ function agentMsg(t,opts){S.msgs.push(Object.assign({role:'agent',text:t,time:no
 function sendTeam(t,who){S.msgs.push({role:'team',text:t,who:who||'Equipo',time:nowStr()});S.turns.push({role:'assistant',content:'(mensaje enviado por '+(who||'el equipo')+') '+t});renderChat();}
 function cardMsg(c){S.msgs.push(Object.assign({kind:'card'},c));renderChat();}
 function slackCard(c){S.pendingCardId++;S.cards.push(Object.assign({id:S.pendingCardId,channel:'#recepcion',time:nowStr()},c));renderCards();}
+const CHANNELS={'#recepcion':'aprobaciones y escalaciones','#reseñas':'reseñas y respuestas'};
 
 // ---------- tools (executed in the page)
 function findSlot(code,date,time){return availability().find(s=>s.date===date&&s.time===time);}
@@ -590,14 +592,14 @@ function reviewGood(){
   traceAdd('<span class="tool">reviews</span> nueva reseña ★★★★★ → clasificada positiva · respuesta automática en tono Pandora');
   const reply=`¡Gracias, ${n}! Nos da mucho gusto que te sintieras acompañada; a Ana le va a encantar leer esto. Sigue con el agua y el protector solar, y nos vemos en tu siguiente sesión 💜`;
   setTimeout(()=>{cardMsg({title:'Google · respuesta de Pandora Beauty Lab',body:reply,doneText:'Publicada automáticamente · sin intervención · registrada en la memoria',done:true});
-    slackCard({category:'resena5',title:'Reseña ★★★★★ respondida · '+n,body:'«'+REVIEW_GOOD.slice(0,70)+'…» → respuesta automática publicada. Solo informativo.',done:true,result:'automática'});
+    slackCard({channel:'#reseñas',category:'resena5',title:'Reseña ★★★★★ respondida · '+n,body:'«'+REVIEW_GOOD.slice(0,70)+'…» → respuesta automática publicada. Solo informativo.',done:true,result:'automática'});
     traceAdd('<span class="tool">publish_reply</span> Business Profile API · ★★★★★ · publicada');renderAll();},FAST?0:900);
 }
 function reviewBad(){
   const n=me().name||'clienta';S.reviewDone=true;S.stage=5;
   cardMsg({title:'Google · tu reseña ★',body:'«'+REVIEW_BAD+'»',doneText:'Publicada hace un momento',done:true});
   traceAdd('<span class="tool">reviews</span> nueva reseña ★ → no se responde sola · borrador + tarjeta para Ana');
-  slackCard({category:'resena1',title:'Reseña ★ para validar · '+n,body:'«'+REVIEW_BAD+'» · La recepcionista no publica respuestas a reseñas de 3★ o menos: propone y espera a una persona.',
+  slackCard({channel:'#reseñas',category:'resena1',title:'Reseña ★ para validar · '+n,body:'«'+REVIEW_BAD+'» · La recepcionista no publica respuestas a reseñas de 3★ o menos: propone y espera a una persona.',
     suggested:`Hola ${n}, soy Ana. Tienes toda la razón y te pido una disculpa por la espera: ese día se nos juntaron dos sesiones y no te avisamos a tiempo. Ya cambiamos la forma de confirmar los horarios. Me gustaría compensarte con tu siguiente sesión sin costo; te escribo por WhatsApp para agendarla.`,
     sender:'Ana · especialista',okLabel:'Aprobar y publicar en Google',
     onApprove:(text)=>{cardMsg({title:'Google · respuesta de Pandora Beauty Lab',body:text,doneText:'Publicada · aprobada por Ana · registrada en la memoria',done:true});sendTeam(`${n}, soy Ana. Te respondí en Google y te lo digo también aquí: perdón por la espera. Te llamo hoy para agendar tu siguiente sesión sin costo.`,'Ana · especialista');traceAdd('<span class="tool">publish_reply</span> Business Profile API · ★ · publicada tras aprobación');}});
@@ -617,7 +619,7 @@ if(location.search.indexOf('autotest=1')>=0){(async()=>{$('mode').value='script'
   const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);try{await pick('a1');voiceMode=true;await pick('d1');if(STOP<=2){renderAll();return;}voiceMode=false;await pick('p1');await pick('c1');await pick('c6');await pick('c3');await pick('c4');await pick('c5');const before=myAppt().time;await pick('r2');const after=myAppt().time;$('selftest').textContent+=' resched='+(before!==after)+'('+before+'→'+after+')';await pick('r3');await pick('f1');
     const t=[parseDate('sábado'),parseDate('12/09/2026'),parseDate('mañana'),normTime('12:30 pm'),normService('Venus Legacy abdomen')&&normService('Venus Legacy abdomen').code,TOOLS.get_availability.execute({service_code:'x',date:'2030-01-01'}).nota?'fallback':'nofallback'];
     const rc=S.msgs.find(m=>m.kind==='card'&&m.title==='¿Nos dejas una reseña?');rc.buttons[1].onClick();rc.done=true;const sc=S.cards.find(x=>x.category==='resena1');sc.onApprove(sc.suggested);sc.done=true;
-    $('selftest').textContent+=' T='+t.join('|')+' review='+(S.msgs.some(m=>m.kind==='card'&&m.title.indexOf('respuesta de Pandora')>=0))+' voice='+S.msgs.some(m=>m.kind==='voice')+' OK stage='+S.stage+' clients='+S.clients.filter(c=>c.name).length+' appts='+S.appts.length+' invoices='+S.invoices.length+' cards='+S.cards.length+' anticipoCards='+S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0).length+' intakeCards='+S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Cuestionario')===0).length+' paid='+S.paid+' msgs='+S.msgs.length;}
+    $('selftest').textContent+=' T='+t.join('|')+' review='+(S.msgs.some(m=>m.kind==='card'&&m.title.indexOf('respuesta de Pandora')>=0))+' voice='+S.msgs.some(m=>m.kind==='voice')+' OK stage='+S.stage+' clients='+S.clients.filter(c=>c.name).length+' appts='+S.appts.length+' invoices='+S.invoices.length+' cards='+S.cards.length+' resenaChannel='+(S.cards.some(c=>c.channel==='#reseñas'))+' anticipoCards='+S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0).length+' intakeCards='+S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Cuestionario')===0).length+' paid='+S.paid+' msgs='+S.msgs.length;}
   catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}})();}
 })();
 </script>
