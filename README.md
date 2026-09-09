@@ -1,10 +1,9 @@
-# Un día en Pandora · demo guiada
+# Pandora · demos guiadas
 
-Prototipo de una recepcionista virtual para un salón de belleza: chat estilo WhatsApp,
-tarjetas de aprobación para el equipo y la «memoria» que se llena en tiempo real.
+Prototipos de un salón de belleza «AI-first». Demo guiada: solo responden los botones y mensajes
+sugeridos; no se envía nada a ningún servidor. Todos los nombres, precios y datos son ficticios.
 
-- Demo: https://sergeyshk.github.io/pandora-demo/
-- Modo guiado: solo responden los mensajes numerados; no se envía nada a ningún servidor.
-- Todos los nombres, precios y datos son ficticios.
+- **Un día en Pandora** (recepcionista por WhatsApp, aprobaciones del equipo, memoria): https://sergeyshk.github.io/pandora-demo/
+- **Contenido sin estrés** (investigación → diseño → aprobación → publicación → resultados): https://sergeyshk.github.io/pandora-demo/contenido/
 
-Una sola página HTML sin dependencias, salvo las fuentes de Google Fonts.
+Páginas HTML sin dependencias, salvo las fuentes de Google Fonts.

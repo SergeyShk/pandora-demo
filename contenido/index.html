@@ -1,0 +1,353 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"></head><body><title>Contenido sin estrés</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--plum:#3B1531;--plum-2:#4E1F42;--orchid:#C2559A;--orchid-soft:#E7B7D3;--blush:#F5E6EE;--cream:#FBF7F8;--ink:#24191F;--muted:#7A6A74;--line:#E6D7DF;--gold:#C8A15B;--white:#FFFFFF;--sage:#2F7C74;--warn:#B26A1B;--bad:#B4322F;--slack:#4A154B;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+header{padding:16px 22px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;font-weight:600;color:var(--muted);margin:0 0 2px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;line-height:1;margin:0}
+h1 em{font-style:italic;color:var(--orchid)}
+.sub{font-size:13px;color:var(--muted);margin:4px 0 0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{font:inherit;font-size:12.5px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.ctl button.primary{background:var(--plum);color:#fff;border-color:var(--plum)}
+.ctl button[disabled]{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--orchid);outline-offset:2px}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;padding:10px 22px;border-bottom:1px solid var(--line);background:var(--blush);font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+.stepper span{padding:3px 10px;border-radius:999px;border:1px solid transparent}
+.stepper span.on{background:var(--plum);color:#fff}
+.stepper span.done{border-color:var(--sage);color:var(--sage)}
+.banner{margin:14px 22px 0;padding:10px 14px;border:1px solid var(--gold);background:#FFF8E8;border-radius:10px;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);gap:18px;padding:18px 22px 40px;align-items:start}
+.col h2{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:500}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.panel h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.panel h3 small{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);font-weight:400}
+.agent{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--orchid);border:1px solid currentColor;border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.agent.sage{color:var(--sage)}.agent.gold{color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button,.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--white);border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink);text-align:left}
+.chips button:hover,.btn:hover{border-color:var(--orchid)}
+.btn.ok{background:var(--sage);color:#fff;border-color:var(--sage)}
+.btn.plum{background:var(--plum);color:#fff;border-color:var(--plum)}
+.btn.no{color:var(--bad)}
+.btn.sm{font-size:12px;padding:5px 9px;border-radius:7px}
+.btn[disabled]{opacity:.5;cursor:default}
+.scan{list-style:none;padding:0;margin:8px 0;font-size:13px}
+.scan li{padding:5px 0;border-top:1px dashed var(--line);display:flex;gap:8px;align-items:baseline;color:var(--muted)}
+.scan li:first-child{border-top:0}
+.scan li.done{color:var(--ink)}
+.scan .src{font-family:"IBM Plex Mono",monospace;font-size:11px;min-width:190px;color:var(--muted)}
+.scan .ok{color:var(--sage);font-family:"IBM Plex Mono",monospace}
+.find{border-left:3px solid var(--orchid-soft);padding:6px 10px;margin:8px 0;font-size:13px}
+.find .src{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.find .t{font-weight:600}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.idea{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--cream);display:flex;flex-direction:column;gap:6px}
+.idea .f{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--orchid);letter-spacing:.05em;text-transform:uppercase}
+.idea .t{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:700;line-height:1.15}
+.idea .w{font-size:12.5px;color:var(--muted);flex:1}
+.idea.sel{border-color:var(--orchid);background:#fff}
+.variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:10px}
+.variant{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:8px}
+.variant.sel{border-color:var(--orchid);box-shadow:0 0 0 2px var(--orchid-soft)}
+.variant .vn{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between}
+.cap{font-size:12.5px;white-space:pre-wrap;line-height:1.4;max-height:150px;overflow:auto;border-top:1px dashed var(--line);padding-top:6px}
+.checks{font-size:11.5px;color:var(--sage);font-family:"IBM Plex Mono",monospace}
+.meta{font-size:12px;color:var(--muted)}
+/* post art */
+.art{aspect-ratio:1/1;border-radius:8px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff}
+.art .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.art .h{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;line-height:1.05;font-weight:600;text-wrap:balance}
+.art .brandmark{position:absolute;top:12px;left:14px;font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:.04em;opacity:.9}
+.art .pg{position:absolute;top:12px;right:14px;font-family:"IBM Plex Mono",monospace;font-size:10px;opacity:.85}
+.art.a{background:var(--plum)}
+.art.a::before{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:var(--orchid);opacity:.35}
+.art.b{background:linear-gradient(160deg,#F3D9E6 0%,#D9A9C7 45%,#8C4C7C 100%)}
+.art.b::before{content:"";position:absolute;left:18%;top:14%;width:52%;height:52%;border-radius:50%;background:rgba(255,255,255,.28);filter:blur(2px)}
+.art.b .box{background:rgba(255,255,255,.92);color:var(--ink);border-radius:8px;padding:10px 12px}
+.art.b .box .h{font-size:22px;color:var(--plum)}
+.art.b .tag{position:absolute;top:34px;left:14px;background:rgba(59,21,49,.75);font-family:"IBM Plex Mono",monospace;font-size:9.5px;padding:2px 7px;border-radius:999px}
+.art.c{background:var(--cream);color:var(--ink);border:1px solid var(--line);justify-content:center;align-items:center;text-align:center}
+.art.c .big{font-family:"Cormorant Garamond",Georgia,serif;font-size:56px;line-height:.95;color:var(--orchid);font-weight:600}
+.art.c .h{font-size:20px;color:var(--ink);margin-top:8px}
+.art.c .rule{width:44px;height:2px;background:var(--gold);margin:10px auto 0}
+.art.c .brandmark{color:var(--muted)}
+/* IG preview */
+.ig{max-width:400px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.ig .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px}
+.ig .hd .av{width:30px;height:30px;border-radius:50%;background:var(--plum);color:var(--orchid-soft);display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700}
+.ig .hd b{font-weight:600}
+.ig .hd small{display:block;color:var(--muted);font-size:11.5px}
+.ig .art{border-radius:0}
+.ig .acts{display:flex;gap:14px;padding:10px 12px;font-size:16px}
+.ig .acts span:last-child{margin-left:auto}
+.ig .likes{padding:0 12px;font-size:13px;font-weight:600}
+.ig .cp{padding:4px 12px 12px;font-size:12.5px;white-space:pre-wrap;line-height:1.4}
+.ig .cp b{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--plum);color:#fff;border-radius:10px;padding:10px 12px}
+.stat .v{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:600;line-height:1;color:var(--orchid-soft)}
+.stat .k{font-size:11.5px;opacity:.85;margin-top:4px}
+.stat .d{font-family:"IBM Plex Mono",monospace;font-size:11px;margin-top:4px;color:#BFE3DC}
+.stat .d.neg{color:#F5C6C0}
+.slack-head{display:flex;align-items:center;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.slack-head .dot{width:10px;height:10px;border-radius:2px;background:var(--slack)}
+.scard{border:1px solid var(--line);border-left:4px solid var(--orchid);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--cream);font-size:13px}
+.scard.sage{border-left-color:var(--sage)}.scard.gold{border-left-color:var(--gold)}.scard.done{opacity:.65}
+.scard .h{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);font-family:"IBM Plex Mono",monospace;margin-bottom:4px}
+.scard .t{font-weight:600;margin-bottom:4px}
+.scard .thumb{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.scard .thumb .art{width:72px;flex:none;padding:6px;font-size:8px}
+.scard .thumb .art .h{font-size:9px}.scard .thumb .art .big{font-size:18px}.scard .thumb .art .brandmark,.scard .thumb .art .pg,.scard .thumb .art .tag,.scard .thumb .art .k{display:none}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.empty{font-size:12.5px;color:var(--muted);font-style:italic}
+.trace{list-style:none;margin:0;padding:0;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);max-height:240px;overflow:auto}
+.trace li{padding:5px 0;border-top:1px dashed var(--line);line-height:1.4}
+.trace li:first-child{border-top:0}
+.trace b{color:var(--ink);font-weight:500}.trace .tool{color:var(--sage)}.trace .hum{color:var(--warn)}
+.mem table{width:100%;border-collapse:collapse;font-size:12.5px}
+.mem th,.mem td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.mem th{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.mem tr.new td{background:#F2FAF7}
+.mem td.num{font-family:"IBM Plex Mono",monospace;text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.tag.sage{color:var(--sage)}.tag.orchid{color:var(--orchid)}.tag.gold{color:var(--gold)}.tag.muted{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.working{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--orchid);margin:6px 0}
+.working::after{content:"…";animation:dots 1.2s steps(3,end) infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.learn{list-style:none;padding:0;margin:0;font-size:13px}
+.learn li{padding:5px 0;border-top:1px dashed var(--line)}
+.learn li:first-child{border-top:0}
+#selftest{display:none}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.working::after{animation:none;content:"…"}}
+</style>
+
+<header>
+  <div>
+    <p class="brand">Pandora Beauty Lab · prototipo</p>
+    <h1>Contenido <em>sin estrés</em></h1>
+    <p class="sub">De una idea a un post publicado y medido: la investigadora propone, la diseñadora prepara, tú apruebas, la community manager publica y mide. Demo guiada con datos ficticios.</p>
+  </div>
+  <div class="ctl">
+    <button type="button" id="btn48" disabled>Simular: +48 h</button>
+    <button type="button" id="btn2w" disabled>Simular: +2 semanas</button>
+    <button type="button" id="btnReset" class="primary">Reiniciar demo</button>
+  </div>
+</header>
+<div class="stepper" id="stepper"></div>
+<div class="banner"><b>Cómo ver la demo.</b> Elige un tema, deja que la investigadora haga su radar, elige una idea, elige una de las tres propuestas de diseño, aprueba en Slack y luego usa «+48 h» y «+2 semanas» para ver los resultados. A la derecha se llenan las tarjetas del equipo y la memoria.</div>
+
+<div class="grid">
+  <section class="col">
+    <h2>El conveyor</h2>
+    <div id="stage"></div>
+  </section>
+  <section class="col">
+    <h2>Lo que ve el equipo</h2>
+    <div class="panel"><h3>Slack · #contenido <small>propuestas y aprobaciones</small></h3><div class="slack-head"><span class="dot"></span> Pandora · app</div><div id="cards"><p class="empty">Aquí llegan el radar semanal, la tarjeta de aprobación y el reporte de resultados.</p></div></div>
+    <div class="panel mem"><h3>Memoria · cola de contenido</h3><table><thead><tr><th>Idea</th><th>Formato</th><th>Estado</th></tr></thead><tbody id="tQueue"><tr><td colspan="3" class="empty">Vacía.</td></tr></tbody></table></div>
+    <div class="panel mem"><h3>Memoria · publicaciones</h3><table><thead><tr><th>Cuándo</th><th>Post</th><th class="num">Alcance</th><th class="num">Guardados</th></tr></thead><tbody id="tPosts"></tbody></table></div>
+    <div class="panel"><h3>Memoria · aprendizajes</h3><ul class="learn" id="learn"></ul></div>
+    <div class="panel"><h3>Detrás de cámaras <small>qué hicieron los asistentes</small></h3><ul class="trace" id="trace"><li class="empty">Sin actividad todavía.</li></ul></div>
+  </section>
+</div>
+<div id="selftest"></div>
+
+<script>
+(function(){
+'use strict';
+const FAST=location.search.indexOf('autotest=1')>=0;
+const wait=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n.toLocaleString('es-MX');
+const DAYS=['dom','lun','mar','mié','jue','vie','sáb'];const MONTHS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const dl=d=>`${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const nowStr=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+const DISCLAIMER='Aviso: los resultados varían de persona a persona; toda sesión empieza con una valoración.';
+
+// ---------- content data (fictional)
+const TOPICS=[
+ {key:'legacy',label:'Venus Legacy: qué es y para quién',
+  scan:['Venus Concept · blog y materiales clínicos','Vogue México · belleza','PubMed · radiofrecuencia no ablativa','Google Trends · México, 90 días','Instagram · 3 clínicas de referencia','WhatsApp · dudas más repetidas del mes'],
+  findings:[
+   {src:'Venus Concept · blog',t:'Cómo trabaja Venus Legacy: radiofrecuencia multipolar y campos magnéticos pulsados',k:'Explicación oficial en lenguaje simple; base perfecta para un carrusel educativo.'},
+   {src:'Vogue México',t:'Los tratamientos sin cirugía que más preguntan las lectoras este otoño',k:'La radiofrecuencia corporal aparece entre los tres más buscados.'},
+   {src:'PubMed · revisión 2024',t:'Radiofrecuencia no ablativa para laxitud abdominal: revisión de la evidencia',k:'Mejora percibida en firmeza tras series de 6–8 sesiones; sin cifras que prometer.'},
+   {src:'Google Trends · México',t:'«radiofrecuencia abdomen» sube 32% en 90 días',k:'Interés en crecimiento: buen momento para contenido educativo.'},
+   {src:'Instagram · clínicas de referencia',t:'Los carruseles «qué esperar sesión a sesión» son los más guardados',k:'Formato probado en la categoría y nadie lo hace todavía en la ciudad.'},
+   {src:'WhatsApp · Pandora',t:'La duda más repetida del mes: «¿en cuántas sesiones se nota?»',k:'Responderla en público ahorra 40 conversaciones y genera confianza.'},
+  ],
+  ideas:[
+   {title:'¿Qué cambia en 6 sesiones de Venus Legacy?',format:'Carrusel · 5 láminas',why:'Es la duda más repetida en WhatsApp y el formato más guardado en la categoría.',hook:'Sesión a sesión, sin promesas',alt:'Lo que nadie te explica antes de tu primera sesión',points:['Sesión 1–2: la piel se siente tibia y más firme unas horas','Sesión 3–4: la firmeza empieza a notarse en fotos','Sesión 5–6: resultados más estables; se valoran a las 4 semanas'],cta:'Valoración sin costo por WhatsApp',tags:'#VenusLegacy #Radiofrecuencia #PandoraBeautyLab #CDMX',price:'Paquete de 6 sesiones: $12,000 MXN.',big:'6'},
+   {title:'Venus Legacy: 5 mitos y lo que sí es cierto',format:'Carrusel · 6 láminas',why:'Los mitos frenan la primera cita; aclararlos genera confianza.',hook:'Mito o verdad',alt:'Lo que la radiofrecuencia no hace',points:['No duele: se siente como una piedra caliente que recorre la zona','No sustituye al ejercicio; lo complementa','No hay tiempo de recuperación: sales y sigues con tu día'],cta:'Pregúntanos lo que quieras por WhatsApp',tags:'#VenusLegacy #MitosDeBelleza #Radiofrecuencia #PandoraBeautyLab',price:'',big:'5'},
+   {title:'Un día en cabina: así es una sesión',format:'Reel · 30 s (guion) + post',why:'El detrás de cámaras humaniza; la gente vuelve por las personas.',hook:'Así se siente una sesión',alt:'20 minutos que se sienten como un masaje',points:['Llegada, valoración rápida y gel conductor','El aplicador tibio recorre la zona 20–40 minutos','Sales sin marcas y sigues con tu día'],cta:'Agenda tu primera sesión por WhatsApp',tags:'#DetrasDeCamaras #VenusLegacy #PandoraBeautyLab',price:'',big:'20 min'},
+  ]},
+ {key:'otono',label:'Cuidado de la piel en otoño',
+  scan:['Allure · skincare','Glamour México','Dermatology Times','Google Trends · México, 90 días','Instagram · 3 clínicas de referencia','WhatsApp · dudas más repetidas del mes'],
+  findings:[
+   {src:'Allure',t:'Por qué tu piel cambia cuando baja la temperatura',k:'Menos humedad ambiental: la barrera cutánea pide más hidratación y menos exfoliación.'},
+   {src:'Glamour México',t:'Otoño, la temporada favorita de las dermatólogas para tratamientos con luz',k:'Menos sol directo facilita fotofacial y resurfacing.'},
+   {src:'Dermatology Times',t:'Protección solar en meses nublados: la recomendación no cambia',k:'Buen mensaje para desmontar el mito «en otoño no hace falta».'},
+   {src:'Google Trends · México',t:'«manchas en la cara» y «fotofacial» suben desde septiembre',k:'Búsquedas estacionales: momento de hablar de IPL.'},
+   {src:'Instagram · clínicas de referencia',t:'Los posts de rutina «mañana y noche» se comparten más que los de producto',k:'Rutinas simples, sin marcas, funcionan mejor.'},
+   {src:'WhatsApp · Pandora',t:'Cinco clientas preguntaron esta semana por manchas del verano',k:'Demanda real y actual.'},
+  ],
+  ideas:[
+   {title:'Tu piel en otoño: 3 ajustes simples',format:'Carrusel · 4 láminas',why:'Es útil aunque no compres nada; genera guardados y confianza.',hook:'Tres cambios, cero complicación',alt:'Lo que tu piel te está pidiendo en otoño',points:['Hidratación más densa por la noche','Protector solar también en días nublados','Menos exfoliación: una vez por semana basta'],cta:'Si quieres un plan a tu medida, escríbenos',tags:'#Skincare #Otoño #PandoraBeautyLab #CDMX',price:'',big:'3'},
+   {title:'Fotofacial IPL: por qué otoño es su temporada',format:'Post con foto real',why:'Búsquedas estacionales en alza y menos sol: el momento correcto.',hook:'Las manchas del verano se tratan en otoño',alt:'Menos sol, mejor momento',points:['La luz pulsada trabaja sobre manchas y rojeces','Se hace en sesiones de 30 minutos','Con menos sol directo, el cuidado posterior es más sencillo'],cta:'Valoración sin costo por WhatsApp',tags:'#Fotofacial #VenusVersa #Manchas #PandoraBeautyLab',price:'Sesión: $3,200 MXN · paquete de 4: $11,200 MXN.',big:'IPL'},
+   {title:'Ritual de 5 minutos para la noche',format:'Reel · 20 s (guion)',why:'Los reels de rutina corta tienen el mejor alcance orgánico de la categoría.',hook:'Cinco minutos antes de dormir',alt:'Tu piel también necesita cerrar el día',points:['Limpieza suave','Sérum o crema densa','Contorno de ojos con dos toques'],cta:'¿Quieres tu ritual personalizado? Escríbenos',tags:'#RitualNocturno #Autocuidado #PandoraBeautyLab',price:'',big:'5 min'},
+  ]},
+ {key:'laser',label:'Depilación láser: preguntas frecuentes',
+  scan:['Venus Concept · Venus Versa','Byrdie · depilación láser','Google Trends · México, 90 días','Instagram · 3 clínicas de referencia','Reseñas de Google · Pandora','WhatsApp · dudas más repetidas del mes'],
+  findings:[
+   {src:'Venus Concept · Venus Versa',t:'Ciclos del vello y por qué se necesitan varias sesiones',k:'Explicación clara del «por qué 6 sesiones».'},
+   {src:'Byrdie',t:'Lo que hay que hacer antes y después de una sesión láser',k:'Checklist: rasurar, sin sol, sin cremas con ácidos.'},
+   {src:'Google Trends · México',t:'«depilación láser axilas» sube cada año en octubre',k:'La gente se prepara para la temporada de calor con meses de anticipación.'},
+   {src:'Instagram · clínicas de referencia',t:'Los posts «cuántas sesiones necesito» generan más mensajes directos',k:'Contenido que convierte, no solo gusta.'},
+   {src:'Reseñas de Google · Pandora',t:'Tres reseñas mencionan «rápido y sin dolor» en axilas',k:'Prueba social propia lista para usar (con permiso).'},
+   {src:'WhatsApp · Pandora',t:'La pregunta más común: «¿cuántas sesiones y cada cuánto?»',k:'Responderla en un post ahorra conversaciones.'},
+  ],
+  ideas:[
+   {title:'¿Cuántas sesiones necesito? Depende de esto',format:'Carrusel · 5 láminas',why:'Es la pregunta que más mensajes directos genera en la categoría.',hook:'Por qué no son una ni dos',alt:'El vello tiene ciclos; el láser también',points:['El vello crece en ciclos; el láser actúa en fase activa','Por eso se hacen 6 sesiones cada 4–6 semanas','Cada zona y cada piel tienen su ritmo'],cta:'Valoración sin costo por WhatsApp',tags:'#DepilacionLaser #VenusVersa #PandoraBeautyLab #CDMX',price:'Axilas, paquete de 6: $4,500 MXN.',big:'6'},
+   {title:'Antes y después de tu cita láser: checklist',format:'Post con foto real',why:'Reduce cancelaciones y preguntas repetidas.',hook:'Tu checklist para la cita',alt:'Cinco cosas antes de venir',points:['Rasura la zona el día anterior','Nada de sol ni autobronceador una semana antes','Después: protector solar y sin cremas con ácidos'],cta:'Guárdalo para tu próxima cita',tags:'#DepilacionLaser #Checklist #PandoraBeautyLab',price:'',big:'✓'},
+   {title:'Axilas en 20 minutos: así es',format:'Reel · 15 s (guion)',why:'Prueba social real: reseñas propias que dicen «rápido y sin dolor».',hook:'Veinte minutos y listo',alt:'Lo que dicen nuestras clientas',points:['Llegas, revisamos la zona','Dos pasadas con el aplicador frío','Sales y sigues con tu día'],cta:'Agenda por WhatsApp',tags:'#Axilas #DepilacionLaser #PandoraBeautyLab',price:'',big:'20 min'},
+  ]},
+];
+const ACCOUNT_AVG={reach:1400,saves:38,shares:12,comments:6,dms:3,clicks:9};
+
+// ---------- state
+let S;
+function fresh(){return {stage:0,topic:null,idea:null,variant:null,variants:[],approved:false,published:null,metrics:null,cards:[],queue:[],posts:[{when:'hace 9 días',post:'Ritual facial · foto de cabina',reach:1320,saves:31,seed:true},{when:'hace 16 días',post:'Promo paquete Legacy',reach:980,saves:9,seed:true},{when:'hace 23 días',post:'Reseña de clienta (con permiso)',reach:1610,saves:44,seed:true}],learn:['Los posts con reseñas reales alcanzan 15% más que la media (3 publicaciones).','Las promociones directas se guardan poco: mejor como último slide de un carrusel educativo.'],trace:[],cardSeq:0};}
+function traceAdd(html){S.trace.push(`<b>${nowStr()}</b> ${html}`);renderTrace();}
+function slackCard(c){S.cardSeq++;S.cards.push(Object.assign({id:S.cardSeq,time:nowStr()},c));renderCards();}
+
+// ---------- variants
+function buildVariants(idea){
+  const A={key:'A',name:'Carrusel educativo',art:'a',hook:idea.hook,bestTime:'jueves 18:00',
+    caption:`${idea.title}\n\n${idea.points.map((p,i)=>`${i+1}. ${p}`).join('\n')}\n\n${idea.cta}.\n\n${DISCLAIMER}\n\n${idea.tags}`};
+  const B={key:'B',name:'Foto real + texto corto',art:'b',hook:idea.hook,bestTime:'sábado 11:00',
+    caption:`${idea.hook} ✨ ${idea.points[0]}. ${idea.price?idea.price+' ':''}${idea.cta}.\n\n${DISCLAIMER}\n\n${idea.tags}`};
+  const C={key:'C',name:'Dato o mito',art:'c',hook:idea.hook,big:idea.big,bestTime:'martes 19:00',
+    caption:`¿Sabías que ${idea.points[1].charAt(0).toLowerCase()+idea.points[1].slice(1)}? ${idea.points[2]}. ${idea.cta}.\n\n${idea.tags}`};
+  return [A,B,C];
+}
+function artHTML(v,idea){
+  if(v.art==='a')return `<div class="art a"><span class="brandmark">Pandora Beauty Lab</span><span class="pg">1/5 · desliza →</span><span class="k">${esc(idea.format.split('·')[0].trim())}</span><div class="h">${esc(v.hook)}</div></div>`;
+  if(v.art==='b')return `<div class="art b"><span class="brandmark">Pandora Beauty Lab</span><span class="tag">Foto real · cabina · permiso ✓</span><div class="box"><span class="k">${esc(idea.title)}</span><div class="h">${esc(v.hook)}</div></div></div>`;
+  return `<div class="art c"><span class="brandmark">Pandora Beauty Lab</span><div><div class="big">${esc(v.big||'')}</div><div class="h">${esc(v.hook)}</div><div class="rule"></div></div></div>`;
+}
+function applyChange(v,kind){
+  if(kind==='corto'){const first=v.caption.split(/(?<=[.!?])\s/)[0];v.caption=`${first}\n\n${S.idea.cta}.\n\n${S.idea.tags}`;v.changed=(v.changed||[]).concat('más corto');}
+  if(kind==='precio'){v.caption=v.caption.replace(/\$[\d,]+ MXN[^.]*\.\s?/g,'').replace(/Paquete de [^.]*\.\s?/g,'').replace(/Sesión: [^.]*\.\s?/g,'').replace(/Axilas, [^.]*\.\s?/g,'');v.changed=(v.changed||[]).concat('sin precio');}
+  if(kind==='gancho'){v.hook=v.hook===S.idea.hook?S.idea.alt:S.idea.hook;v.changed=(v.changed||[]).concat('otro gancho');}
+}
+function metricsFor(v,idea,stage){
+  const seed=(idea.title.length*7+v.key.charCodeAt(0)*13)%97;
+  const base={A:{reach:2600,saves:118,shares:22,comments:9,dms:7,clicks:21},B:{reach:3400,saves:52,shares:31,comments:14,dms:11,clicks:34},C:{reach:2100,saves:64,shares:48,comments:11,dms:4,clicks:12}}[v.key];
+  const f=stage==='48h'?0.42:1;const j=1+((seed%20)-10)/100;
+  const m={};for(const k in base)m[k]=Math.round(base[k]*f*j);return m;
+}
+
+// ---------- render
+const STEPS=['1 Tema','2 Radar','3 Idea','4 Diseño','5 Aprobación','6 Publicación','7 Resultados'];
+function renderStepper(){$('stepper').innerHTML=STEPS.map((s,i)=>`<span class="${i===S.stage?'on':i<S.stage?'done':''}">${esc(s)}</span>`).join('');}
+function renderStage(){
+  const st=$('stage');
+  if(S.stage===0){st.innerHTML=`<div class="panel"><span class="agent">Investigadora</span><h3>¿De qué hablamos esta semana?</h3><p>Elige un tema. La investigadora revisará fuentes de la industria, tendencias y las dudas reales de nuestras clientas, y propondrá tres ideas con su «por qué ahora».</p><div class="chips" id="topics"></div><p class="note">En la versión completa, el radar llega solo cada lunes a las 8:00 a Slack y también responde a «busca algo sobre…».</p></div>`;
+    const box=$('topics');TOPICS.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t.label;b.addEventListener('click',()=>runResearch(t));box.appendChild(b);});return;}
+  if(S.stage===1){st.innerHTML=`<div class="panel"><span class="agent">Investigadora</span><h3>Radar: ${esc(S.topic.label)}</h3><div class="working" id="working">Revisando fuentes</div><ul class="scan" id="scan">${S.topic.scan.map(s=>`<li><span class="src">${esc(s)}</span><span class="st">pendiente</span></li>`).join('')}</ul><div id="findings"></div></div>`;return;}
+  if(S.stage===2){st.innerHTML=`<div class="panel"><span class="agent">Investigadora</span><h3>Radar: ${esc(S.topic.label)} <small>${S.topic.findings.length} hallazgos · 3 ideas</small></h3>${S.topic.findings.map(f=>`<div class="find"><div class="src">${esc(f.src)}</div><div class="t">${esc(f.t)}</div><div>${esc(f.k)}</div></div>`).join('')}<h3 style="margin-top:14px">Tres ideas para esta semana</h3><div class="ideas" id="ideas"></div></div>`;
+    const box=$('ideas');S.topic.ideas.forEach((idea,i)=>{const d=document.createElement('div');d.className='idea';d.innerHTML=`<div class="f">${esc(idea.format)}</div><div class="t">${esc(idea.title)}</div><div class="w"><b>Por qué ahora:</b> ${esc(idea.why)}</div>`;const b=document.createElement('button');b.type='button';b.className='btn plum sm';b.textContent='Elegir esta idea';b.addEventListener('click',()=>chooseIdea(idea));d.appendChild(b);box.appendChild(d);});return;}
+  if(S.stage===3){
+    if(!S.variants.length){st.innerHTML=`<div class="panel"><span class="agent">Diseñadora</span><h3>${esc(S.idea.title)}</h3><div class="working">Preparando tres propuestas con las plantillas de marca y fotos reales autorizadas</div></div>`;return;}
+    st.innerHTML=`<div class="panel"><span class="agent">Diseñadora</span><h3>${esc(S.idea.title)} <small>3 propuestas · ${esc(S.idea.format)}</small></h3><div class="variants" id="variants"></div><p class="note">«Pedir cambios» aplica instrucciones cortas al instante: más corto, sin precio, otro gancho. En la versión completa aceptan cualquier instrucción escrita.</p></div>`;
+    const box=$('variants');S.variants.forEach(v=>{const d=document.createElement('div');d.className='variant'+(S.variant&&S.variant.key===v.key?' sel':'');
+      d.innerHTML=`<div class="vn"><span>Propuesta ${v.key} · ${esc(v.name)}</span><span>${esc(v.bestTime)}</span></div>${artHTML(v,S.idea)}<div class="cap">${esc(v.caption)}</div><div class="checks">✓ sin promesas médicas · ✓ foto con permiso · ✓ aviso · ✓ tono Pandora${v.changed?' · cambios: '+esc(v.changed.join(', ')):''}</div>`;
+      const b=document.createElement('div');b.className='btns';
+      const ok=document.createElement('button');ok.type='button';ok.className='btn ok sm';ok.textContent='Elegir y enviar a aprobación';ok.addEventListener('click',()=>chooseVariant(v));b.appendChild(ok);
+      [['corto','Más corto'],['precio','Sin precio'],['gancho','Otro gancho']].forEach(([k,l])=>{const c=document.createElement('button');c.type='button';c.className='btn sm';c.textContent=l;c.addEventListener('click',()=>{applyChange(v,k);traceAdd(`<span class="tool">render_template</span> propuesta ${v.key} · cambio: ${esc(l.toLowerCase())}`);renderStage();});b.appendChild(c);});
+      d.appendChild(b);box.appendChild(d);});return;}
+  if(S.stage===4){st.innerHTML=`<div class="panel"><span class="agent gold">Community manager</span><h3>Esperando aprobación</h3><p>La propuesta ${esc(S.variant.key)} está en Slack, en <b>#contenido</b>, con vista previa y tres botones. Nada se publica sin ese clic. Aprueba o rechaza en la columna de la derecha.</p>${igHTML(S.variant,S.idea,null)}</div>`;return;}
+  if(S.stage===5){st.innerHTML=`<div class="panel"><span class="agent gold">Community manager</span><h3>Programado y publicado <small>${esc(S.published.label)}</small></h3><p>Publicado en Instagram a la hora con mejor respuesta histórica para este formato. Usa «+48 h» y «+2 semanas» arriba para ver qué pasó.</p>${igHTML(S.variant,S.idea,S.published)}</div>`;return;}
+  if(S.stage===6){const m=S.metrics;const stg=S.metricsStage;
+    const row=(k,label)=>{const d=Math.round((m[k]/ACCOUNT_AVG[k]-1)*100);return `<div class="stat"><div class="v">${fmt(m[k])}</div><div class="k">${label}</div><div class="d ${d<0?'neg':''}">${d>=0?'+':''}${d}% vs promedio</div></div>`;};
+    st.innerHTML=`<div class="panel"><span class="agent gold">Community manager</span><h3>Resultados a ${stg==='48h'?'las 48 horas':'las 2 semanas'} <small>${esc(S.published.label)} · propuesta ${esc(S.variant.key)}</small></h3><div class="stats">${row('reach','alcance')}${row('saves','guardados')}${row('shares','compartidos')}${row('comments','comentarios')}${row('dms','mensajes a WhatsApp')}${row('clicks','clics al link')}</div>${stg==='2w'?`<p><b>Lectura:</b> ${esc(verdict())}</p><p class="note">El reporte ya está en Slack y en la memoria; la investigadora lo usa para el radar del próximo lunes.</p>`:'<p class="note">Cifras parciales. A las dos semanas llega el reporte completo con la lectura y la recomendación.</p>'}${igHTML(S.variant,S.idea,S.published,m)}</div>`;return;}
+}
+function igHTML(v,idea,pub,m){
+  const cap=v.caption.length>180&&!m?v.caption.slice(0,180)+'… <b>más</b>':esc(v.caption);
+  return `<div class="ig"><div class="hd"><div class="av">P</div><div><b>pandorabeautylab</b><small>${pub?esc(pub.label):'vista previa · sin publicar'}</small></div></div>${artHTML(v,idea)}<div class="acts"><span>♡</span><span>◯</span><span>➤</span><span>⌂</span></div><div class="likes">${m?fmt(Math.round(m.reach*0.06))+' Me gusta':'—'}</div><div class="cp"><b>pandorabeautylab</b> ${m?esc(v.caption):cap}</div></div>`;
+}
+function verdict(){const m=S.metrics;const k=S.variant.key;
+  if(k==='A')return `El carrusel educativo se guardó ${Math.round(m.saves/ACCOUNT_AVG.saves)} veces más que la media: es contenido de referencia. Recomendación: un carrusel educativo por semana y la promoción solo como última lámina.`;
+  if(k==='B')return `La foto real dio el mayor alcance y ${m.dms} mensajes a WhatsApp: convierte. Recomendación: publicar fotos reales de cabina (con permiso) los sábados y responder los mensajes con la recepcionista.`;
+  return `El formato «dato o mito» se compartió ${Math.round(m.shares/ACCOUNT_AVG.shares)} veces más que la media: trae cuentas nuevas. Recomendación: uno cada dos semanas, con un dato verificable y sin precio.`;}
+function renderCards(){const box=$('cards');if(!S.cards.length){box.innerHTML='<p class="empty">Aquí llegan el radar semanal, la tarjeta de aprobación y el reporte de resultados.</p>';return;}
+  box.innerHTML='';[...S.cards].reverse().forEach(c=>{const d=document.createElement('div');d.className='scard '+(c.cls||'')+(c.done?' done':'');
+    d.innerHTML=`<div class="h"><span>#contenido · ${esc(c.from)}</span><span>${esc(c.time)}</span></div><div class="t">${esc(c.title)}</div>${c.thumb?`<div class="thumb">${artHTML(S.variant,S.idea)}<div>${esc(c.body)}</div></div>`:`<div>${esc(c.body)}</div>`}`;
+    if(c.kind==='approve'&&!c.done){const b=document.createElement('div');b.className='btns';
+      const ok=document.createElement('button');ok.type='button';ok.className='btn ok sm';ok.textContent='Aprobar';ok.addEventListener('click',()=>{c.done=true;c.result='aprobada por Dirección';approve();});
+      const ch=document.createElement('button');ch.type='button';ch.className='btn sm';ch.textContent='Cambiar…';ch.addEventListener('click',()=>{c.done=true;c.result='devuelta con cambios';S.stage=3;S.variant=null;traceAdd('<span class="hum">persona</span> pidió cambios → vuelve a Diseño');renderAll();});
+      const no=document.createElement('button');no.type='button';no.className='btn no sm';no.textContent='Rechazar';no.addEventListener('click',()=>{c.done=true;c.result='rechazada';S.stage=2;S.variant=null;S.variants=[];const q=S.queue.find(x=>x.idea===S.idea);if(q)q.status='rechazada';traceAdd('<span class="hum">persona</span> rechazó la propuesta → vuelve a Ideas');renderAll();});
+      b.appendChild(ok);b.appendChild(ch);b.appendChild(no);d.appendChild(b);}
+    if(c.done){const s=document.createElement('div');s.className='note';s.textContent='Resuelta · '+(c.result||'')+' · registrado en la memoria';d.appendChild(s);}
+    box.appendChild(d);});}
+function renderMemory(){
+  $('tQueue').innerHTML=S.queue.length?S.queue.map(q=>`<tr class="new"><td>${esc(q.idea.title)}</td><td>${esc(q.idea.format)}</td><td><span class="tag ${q.status==='publicada'?'sage':q.status==='rechazada'?'muted':'orchid'}">${esc(q.status)}</span></td></tr>`).join(''):'<tr><td colspan="3" class="empty">Vacía.</td></tr>';
+  $('tPosts').innerHTML=S.posts.map(p=>`<tr class="${p.seed?'':'new'}"><td>${esc(p.when)}</td><td>${esc(p.post)}</td><td class="num">${p.reach!=null?fmt(p.reach):'—'}</td><td class="num">${p.saves!=null?fmt(p.saves):'—'}</td></tr>`).join('');
+  $('learn').innerHTML=S.learn.map((l,i)=>`<li${i>=2?' style="background:#F2FAF7"':''}>${esc(l)}</li>`).join('');
+}
+function renderTrace(){const ul=$('trace');ul.innerHTML=S.trace.length?S.trace.slice(-14).reverse().map(t=>`<li>${t}</li>`).join(''):'<li class="empty">Sin actividad todavía.</li>';}
+function renderAll(){renderStepper();renderStage();renderCards();renderMemory();renderTrace();$('btn48').disabled=!(S.stage>=5&&!S.metrics);$('btn2w').disabled=!(S.stage>=5&&S.metricsStage!=='2w');}
+
+// ---------- flow
+async function runResearch(t){
+  S.topic=t;S.stage=1;renderAll();traceAdd(`tema elegido: ${esc(t.label)}`);
+  const items=$('scan').querySelectorAll('li');
+  for(let i=0;i<items.length;i++){await wait(420);items[i].classList.add('done');items[i].querySelector('.st').textContent='✓';items[i].querySelector('.st').className='st ok';traceAdd(`<span class="tool">${i<2?'fetch':i<4?'web_search':'read'}</span> ${esc(t.scan[i])}`);}
+  await wait(500);traceAdd('<span class="tool">summarize</span> 6 hallazgos → 3 ideas con «por qué ahora»');
+  S.stage=2;S.queue=t.ideas.map(idea=>({idea,status:'propuesta'}));
+  slackCard({from:'Investigadora',title:'Radar de la semana · '+t.label,body:t.ideas.map((x,i)=>`${i+1}. ${x.title} (${x.format})`).join(' · ')+'. Elige una en el conveyor.',cls:''});
+  renderAll();
+}
+async function chooseIdea(idea){
+  S.idea=idea;S.stage=3;S.variants=[];S.variant=null;S.queue.forEach(q=>{q.status=q.idea===idea?'en diseño':q.status==='propuesta'?'guardada para después':q.status;});renderAll();
+  traceAdd(`<span class="hum">persona</span> eligió: ${esc(idea.title)}`);
+  await wait(900);traceAdd('<span class="tool">render_template</span> brand/tokens.json + 3 plantillas → PNG (Playwright)');
+  await wait(500);traceAdd('<span class="tool">gallery</span> 2 fotos reales con permiso de marketing seleccionadas');
+  S.variants=buildVariants(idea);renderAll();
+}
+function chooseVariant(v){
+  S.variant=v;S.stage=4;const q=S.queue.find(x=>x.idea===S.idea);if(q)q.status='en aprobación';
+  traceAdd(`<span class="hum">persona</span> eligió la propuesta ${esc(v.key)} → <span class="tool">queue_post</span> · tarjeta en #contenido`);
+  slackCard({kind:'approve',from:'Diseñadora',title:'Para aprobar: '+S.idea.title,body:`Propuesta ${v.key} · ${v.name} · publicar ${v.bestTime} · foto con permiso vigente · sin promesas médicas`,thumb:true,cls:''});
+  renderAll();
+}
+function approve(){
+  S.cards.forEach(c=>{if(c.kind==='approve'&&!c.done){c.done=true;c.result='aprobada por Dirección';}});
+  S.approved=true;S.stage=5;const q=S.queue.find(x=>x.idea===S.idea);if(q)q.status='publicada';
+  const d=new Date();const wantDow={'jueves':4,'sábado':6,'martes':2}[S.variant.bestTime.split(' ')[0]];let add=(wantDow-d.getDay()+7)%7;if(add===0)add=7;d.setDate(d.getDate()+add);
+  S.published={label:`${dl(d)} · ${S.variant.bestTime.split(' ')[1]}`,date:d};
+  S.posts.unshift({when:dl(d),post:`${S.idea.title} · propuesta ${S.variant.key}`,reach:null,saves:null});
+  traceAdd(`<span class="hum">persona</span> aprobó → <span class="tool">publish_ig</span> programado ${esc(S.published.label)} · registrado quién aprobó`);
+  renderAll();
+}
+function sim48(){S.metrics=metricsFor(S.variant,S.idea,'48h');S.metricsStage='48h';S.stage=6;const p=S.posts[0];p.reach=S.metrics.reach;p.saves=S.metrics.saves;traceAdd('<span class="tool">fetch_insights</span> +48 h → content_metrics');renderAll();}
+function sim2w(){if(!S.metrics){S.metrics=metricsFor(S.variant,S.idea,'48h');}S.metrics=metricsFor(S.variant,S.idea,'2w');S.metricsStage='2w';S.stage=6;const p=S.posts[0];p.reach=S.metrics.reach;p.saves=S.metrics.saves;
+  const v=verdict();S.learn.push(v.split('Recomendación:')[0].trim());
+  slackCard({from:'Community manager',title:'Reporte a 2 semanas · '+S.idea.title,body:`Alcance ${fmt(S.metrics.reach)} · guardados ${fmt(S.metrics.saves)} · mensajes ${S.metrics.dms}. ${v}`,cls:'sage'});
+  traceAdd('<span class="tool">fetch_insights</span> +2 semanas → reporte en #contenido · aprendizaje guardado → radar del lunes');renderAll();}
+
+$('btn48').addEventListener('click',sim48);$('btn2w').addEventListener('click',sim2w);
+$('btnReset').addEventListener('click',()=>{S=fresh();renderAll();});
+window.addEventListener('error',e=>{$('selftest').textContent+=' JSERROR:'+e.message;});
+S=fresh();renderAll();
+if(FAST){(async()=>{try{const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);await runResearch(TOPICS[0]);if(STOP<=2)return;await chooseIdea(TOPICS[0].ideas[0]);applyChange(S.variants[1],'precio');if(STOP<=3)return;chooseVariant(S.variants[0]);approve();sim48();sim2w();
+  $('selftest').textContent+=' OK stage='+S.stage+' cards='+S.cards.length+' posts='+S.posts.length+' learn='+S.learn.length+' reach='+S.metrics.reach+' pricegone='+(S.variants[1].caption.indexOf('MXN')<0);}catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}})();}
+})();
+</script>
+</body></html>
