@@ -478,7 +478,10 @@ const FLOW=[
    traceAdd('<span class="tool">plantilla utility</span> recordatorio 24 h · costo 0.008 USD · enviado por Cloud Scheduler');},
   options:()=>S.sub==='confirmed'?[{id:'r3',sys:true,label:'Un día después de la sesión',next:4,run:()=>{}}]:[
    {id:'r1',text:'Confirmo',reply:()=>{const a=myAppt();if(a)a.status='confirmada por la clienta';traceAdd('clienta confirmó → cita confirmada');S.sub='confirmed';return '¡Gracias! Te esperamos mañana 💜';}},
-   {id:'r2',text:'¿Puede ser a las 14:00?',reply:()=>{const a=myAppt();const alt=availability().find(x=>a&&x.date===a.date&&x.time!==a.time)||availability()[0];if(a){a.time=alt.time;a.label=alt.label;a.specialist=alt.specialist;a.status='reprogramada · confirmada';}traceAdd(`<span class="tool">reschedule</span> → ${esc(alt.label)} ${esc(alt.time)}`);S.sub='confirmed';return `Claro: te cambié al ${alt.label} a las ${alt.time} con ${alt.specialist} ✅ Nos vemos mañana.`;}},
+   ...(function(){const a=myAppt();const alts=a?availability().filter(x=>x.date===a.date&&x.time!==a.time):[];const alt=alts.find(x=>x.time>a.time)||alts[alts.length-1];if(!alt)return [];
+     return [{id:'r2',text:`¿Puede ser a las ${alt.time}?`,reply:()=>{const b=myAppt();const slot=findSlot(S.svcCode,alt.date,alt.time);if(!slot){return `A las ${alt.time} ya no tengo lugar; ¿te dejo a las ${b.time} como estaba?`;}
+       b.time=slot.time;b.specialist=slot.specialist;b.status='reprogramada · confirmada';traceAdd(`<span class="tool">reschedule</span> ${esc(b.label)} → ${esc(slot.time)} · ${esc(slot.specialist)}`);S.sub='confirmed';
+       return `Claro: te cambié al ${b.label} a las ${slot.time} con ${slot.specialist} ✅ Nos vemos mañana.`;}}];})(),
  ]},
  // 4 · después de la visita
  {enter:()=>{const a=myAppt();sysMsg('— Un día después de la sesión —');if(a){a.status='completada';let pk=S.packs.find(x=>x.clientId==='me'&&x.service===a.service);if(!pk){pk={clientId:'me',service:a.service,total:1,used:0};S.packs.push(pk);}pk.used=Math.min(pk.total,pk.used+1);}
@@ -498,7 +501,7 @@ function askReview(){cardMsg({title:'¿Nos dejas una reseña?',body:'Nos ayuda m
 async function chooseOption(o){
   if(busy)return;S.used[o.id]=true;
   if(o.sys){if(o.run)o.run();if(o.next!=null){S.stage=o.next;S.sub=null;const st=FLOW[S.stage];if(st.enter)st.enter();}renderAll();return;}
-  const voice=voiceMode;const dur='0:'+String(Math.min(59,Math.max(4,Math.round(o.text.length/9)))).padStart(2,'0');
+  const voice=voiceMode&&!o.action;const dur='0:'+String(Math.min(59,Math.max(4,Math.round(o.text.length/9)))).padStart(2,'0');
   await clientSend(o.text,voice?{voice:true,dur}:{},o.reply);
   const scripted=($('mode').value==='script'||!sample);
   if(scripted&&o.after)o.after();
@@ -601,7 +604,7 @@ sysMsg('Datos y precios ficticios. La clienta empieza: elige su primer mensaje a
 initSample().then(()=>renderAll());
 // self-test hook: ?autotest=1 runs the scripted scenario
 if(location.search.indexOf('autotest=1')>=0){(async()=>{$('mode').value='script';const pick=id=>{const o=currentOptions().find(x=>x.id===id);if(!o)throw new Error('no option '+id+' at stage '+S.stage+' sub '+S.sub);return chooseOption(o);};
-  const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);try{await pick('a1');voiceMode=true;await pick('d1');if(STOP<=2){renderAll();return;}voiceMode=false;await pick('p1');await pick('c1');{const pc=S.msgs.find(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0);pc.buttons[0].onClick();pc.done=true;renderAll();}await pick('c4');await pick('c5');await pick('r1');await pick('r3');await pick('f1');
+  const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);try{await pick('a1');voiceMode=true;await pick('d1');if(STOP<=2){renderAll();return;}voiceMode=false;await pick('p1');await pick('c1');{const pc=S.msgs.find(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0);pc.buttons[0].onClick();pc.done=true;renderAll();}await pick('c4');await pick('c5');const before=myAppt().time;await pick('r2');const after=myAppt().time;$('selftest').textContent+=' resched='+(before!==after)+'('+before+'→'+after+')';await pick('r3');await pick('f1');
     const t=[parseDate('sábado'),parseDate('12/09/2026'),parseDate('mañana'),normTime('12:30 pm'),normService('Venus Legacy abdomen')&&normService('Venus Legacy abdomen').code,TOOLS.get_availability.execute({service_code:'x',date:'2030-01-01'}).nota?'fallback':'nofallback'];
     const rc=S.msgs.find(m=>m.kind==='card'&&m.title==='¿Nos dejas una reseña?');rc.buttons[1].onClick();rc.done=true;const sc=S.cards.find(x=>x.category==='resena1');sc.onApprove(sc.suggested);sc.done=true;
     $('selftest').textContent+=' T='+t.join('|')+' review='+(S.msgs.some(m=>m.kind==='card'&&m.title.indexOf('respuesta de Pandora')>=0))+' voice='+S.msgs.some(m=>m.kind==='voice')+' OK stage='+S.stage+' clients='+S.clients.filter(c=>c.name).length+' appts='+S.appts.length+' invoices='+S.invoices.length+' cards='+S.cards.length+' anticipoCards='+S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0).length+' intakeCards='+S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Cuestionario')===0).length+' paid='+S.paid+' msgs='+S.msgs.length;}
