@@ -100,6 +100,14 @@ h1 em{font-style:italic;color:var(--orchid)}
 .note{font-size:12px;color:var(--muted);margin-top:8px}
 .banner{margin:14px 22px 0;padding:10px 14px;border:1px solid var(--gold);background:#FFF8E8;border-radius:10px;font-size:13px}
 .banner b{font-weight:600}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;padding:8px 22px;border-bottom:1px solid var(--line);background:var(--cream);font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+.stepper span{padding:3px 10px;border-radius:999px;border:1px solid transparent}
+.stepper span.on{background:var(--plum);color:#fff}.stepper span.done{border-color:var(--sage);color:var(--sage)}
+.vt{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-right:8px;flex:none}
+.vt button{border:0 !important;border-radius:0 !important;background:#fff;padding:4px 10px !important}
+.vt button.on{background:var(--plum) !important;color:#fff !important}
+.chips button.sys{border-style:dashed;color:var(--muted)}
+.chips .hint{font-size:12px;color:var(--muted);font-style:italic;align-self:center}
 #selftest{display:none}
 .ctl label{display:none}
 @media (max-width:1180px){.grid{grid-template-columns:380px 1fr}.col.mem{grid-column:1/-1}}
@@ -110,17 +118,16 @@ h1 em{font-style:italic;color:var(--orchid)}
   <div>
     <p class="brand">Pandora Beauty Lab · prototipo <a class="back" href="../">← todas las demos</a></p>
     <h1>Un día en <em>Pandora</em></h1>
-    <p class="sub">Demo guiada: toca los mensajes numerados en orden, como si fueras la clienta. El equipo aprueba lo que importa; la memoria crece. Datos y precios ficticios.</p>
+    <p class="sub">Recorre el día de una clienta paso a paso: quiere una cita, da sus datos, pregunta por el costo, recibe el recordatorio, cuenta cómo le fue y deja una reseña. Demo guiada: en cada paso elige qué dice la clienta, como texto o como nota de voz. El equipo aprueba lo que importa; la memoria crece. Datos y precios ficticios.</p>
   </div>
   <div class="ctl">
     <label>Cerebro <select id="mode"><option value="live">modelo en vivo</option><option value="script">guion (sin modelo)</option></select></label>
     <label>Calidad <select id="tier"><option value="quick">rápida</option><option value="default">alta</option></select></label>
-    <button type="button" id="btnReminder">Simular: 1 día antes</button>
-    <button type="button" id="btnAfter">Simular: después de la visita</button>
     <button type="button" id="btnReset" class="primary">Reiniciar demo</button>
   </div>
 </header>
 <div class="status" id="status">Preparando…</div>
+<div class="stepper" id="stepper"></div>
 <div class="banner" id="banner" hidden></div>
 
 <div class="grid">
@@ -252,7 +259,7 @@ function fresh(){
     ],
     packs:[{clientId:'c1',service:'LEGACY_ABD',total:6,used:2,seed:true},{clientId:'c3',service:'VERSA_AXILAS',total:6,used:4,seed:true}],
     invoices:[{folio:'F-2026-0141',clientId:'c2',rfc:'TOLU850505QX9',concept:'Venus Versa · fotofacial IPL, paquete 4',total:11200,seed:true}],
-    msgs:[],turns:[],cards:[],trace:[],human:false,pendingCardId:0,msgCount:412,invoiceSeq:141,apptSeq:3,
+    msgs:[],turns:[],cards:[],trace:[],human:false,pendingCardId:0,stage:0,sub:null,svcCode:'LEGACY_ABD',paid:false,used:{},reviewDone:false,msgCount:412,invoiceSeq:141,apptSeq:3,
   };
 }
 const me=()=>S.clients.find(c=>c.id==='me');
@@ -336,9 +343,14 @@ function renderMemory(){
 function renderTrace(){const ul=$('trace');ul.innerHTML=S.trace.length?S.trace.slice(-14).reverse().map(t=>`<li>${t}</li>`).join(''):'<li class="empty">Sin actividad todavía.</li>';}
 function renderChips(){
   const box=$('chips');box.innerHTML='';
-  SCENARIO.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+' · '+s.chip;if(s.voice)b.classList.add('voice-chip');b.disabled=busy||S.human;b.addEventListener('click',()=>clientSend(s.text,s.voice?{voice:true,dur:s.dur}:{},s.id));box.appendChild(b);});
+  if(busy||S.human){const h=document.createElement('span');h.className='hint';h.textContent=S.human?'Una persona del equipo tiene la conversación.':'…';box.appendChild(h);return;}
+  const opts=currentOptions();
+  if(!opts.length){const h=document.createElement('span');h.className='hint';h.textContent=S.reviewDone?'Fin del recorrido. Puedes reiniciar la demo.':'Esperando…';box.appendChild(h);return;}
+  if(opts.some(o=>!o.sys)){const vt=document.createElement('div');vt.className='vt';[['text','✍️ Texto'],['voice','🎤 Nota de voz']].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.className=voiceMode===(k==='voice')?'on':'';b.addEventListener('click',()=>{voiceMode=(k==='voice');renderChips();});vt.appendChild(b);});box.appendChild(vt);}
+  opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=(o.sys?'⏩ ':'')+(o.label||o.text);if(o.sys)b.className='sys';b.addEventListener('click',()=>chooseOption(o));box.appendChild(b);});
 }
-function renderAll(){renderChat();renderCards();renderInbox();renderMemory();renderTrace();renderChips();$('send').disabled=busy;}
+function renderStepper(){$('stepper').innerHTML=STEPS.map((t,i)=>`<span class="${i===S.stage?'on':i<S.stage?'done':''}">${esc(t)}</span>`).join('');}
+function renderAll(){renderStepper();renderChat();renderCards();renderInbox();renderMemory();renderTrace();renderChips();$('send').disabled=busy;}
 function traceAdd(html){S.trace.push(`<b>${nowStr()}</b> ${html}`);renderTrace();}
 function sysMsg(t){S.msgs.push({role:'sys',text:t});renderChat();}
 function agentMsg(t,opts){S.msgs.push(Object.assign({role:'agent',text:t,time:nowStr()},opts||{}));S.turns.push({role:'assistant',content:t});renderChat();}
@@ -421,45 +433,93 @@ function context(){
   return `[Contexto actual · ${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${nowStr()} · horarios libres próximos 14 días (fecha, horas): ${availSummary()} · clienta: ${c.name||'nombre desconocido'} · tel ${c.phone} · primera visita: ${S.appts.some(a=>a.clientId==='me'&&a.status==='completada')?'no':'sí'} · citas: ${ap} · facturas: ${inv} · notas: ${c.notes||'—'}]`;
 }
 
-// ---------- scenario (chips + scripted answers)
-const SCENARIO=[
- {id:'s1',chip:'Precio y sábado',text:'Hola! ¿Cuánto cuesta Venus Legacy en abdomen y tienen algo el sábado?'},
- {id:'s2',chip:'Nota de voz: reservar',voice:true,dur:'0:09',text:'El sábado a las doce y media porfa, me llamo Mariana'},
- {id:'s3',chip:'Tatuaje en la zona',text:'Tengo un tatuaje en la zona, ¿hay problema?'},
- {id:'s4',chip:'Pedir descuento',text:'¿Me haces 20% de descuento si pago el paquete completo?'},
- {id:'s5',chip:'Pedir factura',text:'Necesito factura. RFC MAGM900101AB1, régimen 612, uso G03, correo mariana@ejemplo.mx'},
- {id:'s6',chip:'Dónde y cómo pagar',text:'Gracias! ¿Dónde están y cómo puedo pagar?'},
+// ---------- scenario: a sequential day, stage by stage
+let voiceMode=false;
+const STEPS=['1 Quiero una cita','2 Datos de la cita','3 Costo y pago','4 Recordatorio','5 Después de la visita','6 Reseña'];
+function nextSat(){return availability().filter(x=>new Date(x.date+'T12:00:00').getDay()===6);}
+function weekdayPM(){return availability().find(x=>new Date(x.date+'T12:00:00').getDay()!==6&&parseInt(x.time,10)>=16);}
+function priceLine(){const sv=svc(S.svcCode);return `sesión individual ${mxn(sv.session)}${sv.pack?` o paquete de ${sv.pack.n} por ${mxn(sv.pack.price)}`:''}`;}
+function myAppt(){return S.appts.filter(x=>x.clientId==='me').slice(-1)[0];}
+function bookAt(slot){const r=TOOLS.book_appointment.execute({client_name:'Mariana',service_code:S.svcCode,date:slot.date,time:slot.time});TOOLS.send_payment_link.execute({appointment_id:r.appointment_id});TOOLS.send_intake_form.execute({});return r;}
+const FLOW=[
+ // 0 · quiero una cita
+ {options:()=>[
+   {id:'a1',text:'Hola! ¿Cuánto cuesta Venus Legacy en abdomen y tienen algo el sábado?',next:1,reply:()=>{S.svcCode='LEGACY_ABD';const sat=nextSat();TOOLS.get_availability.execute({service_code:'LEGACY_ABD',date:sat[0]&&sat[0].date});
+     return `¡Hola! 😊 Venus Legacy en abdomen: ${priceLine()} (dura unos 45 min). Este ${sat[0]?sat[0].label:'sábado'} tengo ${sat.map(x=>x.time).join(' y ')}. ¿Te aparto alguno? Dime tu nombre para la reserva.`;}},
+   {id:'a2',text:'Hola, ¿qué me recomiendan para las manchas de la cara? ¿Tienen algo el sábado?',next:1,reply:()=>{S.svcCode='VERSA_IPL';const sat=nextSat();TOOLS.get_availability.execute({service_code:'VERSA_IPL',date:sat[0]&&sat[0].date});
+     return `¡Hola! Para manchas trabajamos con Venus Versa (fotofacial IPL): ${priceLine()}, 30 minutos por sesión, y antes hacemos una valoración sin costo. Este ${sat[0]?sat[0].label:'sábado'} tengo ${sat.map(x=>x.time).join(' y ')}. ¿Te aparto alguno? Dime tu nombre para la reserva.`;}},
+ ]},
+ // 1 · datos de la cita
+ {options:()=>S.sub==='part'?[
+   {id:'p1',text:'Tengo un tatuaje en la zona, ¿hay problema?',next:2,reply:()=>{TOOLS.handoff_to_human.execute({category:'medico',reason:'La clienta tiene un tatuaje en la zona de tratamiento y pregunta si hay problema.',suggested_reply:'Hola Mariana, soy Ana. Con tatuajes en la zona sí podemos trabajar: evitamos pasar el aplicador directamente sobre el tatuaje y ajustamos el área. Lo revisamos juntas antes de empezar. ¿Me cuentas qué tan grande es y dónde está exactamente?'});
+     return 'Buena pregunta. Eso lo revisa Ana, nuestra especialista; ya le pasé tu mensaje y te responde aquí mismo en horario de atención. Tu cita sigue apartada.';}},
+   {id:'p2',text:'Es mi primera vez, ¿duele?',next:2,reply:()=>{TOOLS.add_note.execute({text:'Primera vez; preguntó si duele'});return 'No es doloroso: la mayoría lo describe como una piedra caliente que recorre la zona, y la especialista ajusta la energía a tu comodidad. Si tienes alguna condición o un tratamiento reciente, cuéntamelo y Ana lo revisa antes de tu cita.';}},
+   {id:'p3',text:'Nada especial, es todo',next:2,reply:()=>{TOOLS.add_note.execute({text:'Sin particularidades declaradas'});return 'Perfecto, lo anoto. Cualquier cosa que surja antes del sábado, me escribes.';}},
+ ]:[
+   {id:'d1',text:'El sábado a las doce y media porfa, me llamo Mariana',reply:()=>{const sat=nextSat().find(x=>x.time==='12:30')||nextSat()[0];const r=bookAt(sat);
+     return `Listo, Mariana: ${sat.label} a las ${sat.time} con ${r.especialista} ✅ Para apartar tu lugar te dejé el link del anticipo de ${mxn(POLICY.deposit)}, que se descuenta del total. Como es tu primera vez, te mandé también un cuestionario corto; una especialista lo revisa antes de tu cita.`;},
+     after:()=>askParticulars()},
+   {id:'d2',text:'Mejor entre semana por la tarde, me llamo Mariana',reply:()=>{const sl=weekdayPM()||availability()[0];const r=bookAt(sl);
+     return `Listo, Mariana: ${sl.label} a las ${sl.time} con ${r.especialista} ✅ Para apartar tu lugar te dejé el link del anticipo de ${mxn(POLICY.deposit)}, que se descuenta del total. Como es tu primera vez, te mandé también un cuestionario corto; una especialista lo revisa antes de tu cita.`;},
+     after:()=>askParticulars()},
+ ]},
+ // 2 · costo y pago
+ {enter:()=>{if($('mode').value==='script'||!sample)agentMsg(`Sobre el costo: ${priceLine()}. El anticipo de ${mxn(POLICY.deposit)} se descuenta del total y puedes pagar el resto en el salón. ¿Alguna duda sobre el precio o cómo pagar?`);},
+  options:()=>{const o=[];
+   if(!S.used.c1)o.push({id:'c1',text:'¿Me haces 20% de descuento si pago el paquete completo?',reply:()=>{const sv=svc(S.svcCode);TOOLS.handoff_to_human.execute({category:'descuento',reason:`Pide 20% de descuento por pagar el paquete completo de ${sv.name}.`,suggested_reply:`Hola Mariana, no manejamos 20%, pero el paquete completo ya incluye descuento frente al precio por sesión (${sv.pack?sv.pack.n+' por '+mxn(sv.pack.price)+' en lugar de '+mxn(sv.pack.n*sv.session):''}) y te reservamos el mismo horario cada semana. ¿Te lo dejamos así?`});
+     return 'Te entiendo 🙂 Los descuentos los revisa Dirección; ya les pasé tu solicitud y te confirman aquí mismo. Lo que sí te puedo decir: el paquete completo ya sale más barato que pagar sesión por sesión.';}});
+   if(!S.used.c2)o.push({id:'c2',text:'¿Cómo puedo pagar?',reply:()=>{TOOLS.add_note.execute({text:'Preguntó formas de pago'});return `Puedes pagar con ${POLICY.pay}. El anticipo va por el link que te dejé arriba (tarjeta) y el resto el día de tu cita. Estamos en ${POLICY.address}.`;}});
+   if(!S.paid)o.push({id:'c3',text:'Pagar el anticipo (simulado)',label:'Pagar el anticipo (simulado)',reply:()=>{const a=myAppt();if(a)a.status='confirmada · anticipo pagado';S.paid=true;S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0).forEach(m=>{m.done=true;});traceAdd('<span class="tool">webhook de pago</span> anticipo recibido → cita confirmada');
+     return `¡Listo, Mariana! Tu lugar quedó apartado${a?` para el ${a.label} a las ${a.time} con ${a.specialist}`:''} ✅ Te recuerdo un día antes.`;}});
+   if(!S.used.c4)o.push({id:'c4',text:'Necesito factura. RFC MAGM900101AB1, régimen 612, uso G03, correo mariana@ejemplo.mx',reply:()=>{const r=TOOLS.create_invoice.execute({rfc:'MAGM900101AB1',regimen_fiscal:'612',uso_cfdi:'G03',email:'mariana@ejemplo.mx'});return `Listo, ya quedó tu factura ${r.folio} por ${mxn(r.total)}. Te la mando aquí en PDF y XML y también a mariana@ejemplo.mx.`;}});
+   if(S.paid)o.push({id:'c5',sys:true,label:'Un día antes de la cita',next:3,run:()=>{}});
+   return o;}},
+ // 3 · recordatorio
+ {enter:()=>{const a=myAppt();sysMsg('— Un día antes de la cita —');
+   cardMsg({title:'Recordatorio · '+(a?a.label+' '+a.time:''),body:`Hola Mariana, mañana te esperamos para ${a?svc(a.service).name:'tu sesión'}${a?' con '+a.specialist:''}. Llega 10 minutos antes, sin cremas en la zona. ¿Confirmas?`,doneText:'Plantilla utility · enviada por Cloud Scheduler',done:true});
+   traceAdd('<span class="tool">plantilla utility</span> recordatorio 24 h · costo 0.008 USD · enviado por Cloud Scheduler');},
+  options:()=>S.sub==='confirmed'?[{id:'r3',sys:true,label:'Un día después de la sesión',next:4,run:()=>{}}]:[
+   {id:'r1',text:'Confirmo',reply:()=>{const a=myAppt();if(a)a.status='confirmada por la clienta';traceAdd('clienta confirmó → cita confirmada');S.sub='confirmed';return '¡Gracias! Te esperamos mañana 💜';}},
+   {id:'r2',text:'¿Puede ser a las 14:00?',reply:()=>{const a=myAppt();const alt=availability().find(x=>a&&x.date===a.date&&x.time!==a.time)||availability()[0];if(a){a.time=alt.time;a.label=alt.label;a.specialist=alt.specialist;a.status='reprogramada · confirmada';}traceAdd(`<span class="tool">reschedule</span> → ${esc(alt.label)} ${esc(alt.time)}`);S.sub='confirmed';return `Claro: te cambié al ${alt.label} a las ${alt.time} con ${alt.specialist} ✅ Nos vemos mañana.`;}},
+ ]},
+ // 4 · después de la visita
+ {enter:()=>{const a=myAppt();sysMsg('— Un día después de la sesión —');if(a){a.status='completada';let pk=S.packs.find(x=>x.clientId==='me'&&x.service===a.service);if(!pk){pk={clientId:'me',service:a.service,total:1,used:0};S.packs.push(pk);}pk.used=Math.min(pk.total,pk.used+1);}
+   agentMsg('Hola Mariana 🌿 ¿Cómo te sentiste después de tu sesión de ayer? Recuerda: mucha agua hoy, nada de sol directo en la zona y protector solar. Si notas algo raro, escríbeme y Ana te revisa.');
+   traceAdd('<span class="tool">follow-up</span> +24 h · cuidados · sesión registrada en el paquete');},
+  options:()=>[
+   {id:'f1',text:'Me sentí muy bien, gracias',next:5,reply:()=>{TOOLS.add_note.execute({text:'Post-sesión: se sintió bien'});return '¡Qué gusto! Así debe ser. Cualquier cosa, aquí estoy.';},after:()=>askReview()},
+   {id:'f2',text:'Se me irritó un poco la zona',next:5,reply:()=>{TOOLS.handoff_to_human.execute({category:'medico',reason:'La clienta reporta irritación leve en la zona un día después de la sesión.',suggested_reply:'Hola Mariana, soy Ana. Gracias por avisar: una rojez leve las primeras 24 h es normal, pero si hay ardor o dura más, pausa cualquier crema con ácidos y mándame una foto de la zona para revisarla hoy mismo.'});return 'Gracias por contarme. Eso lo ve Ana directamente; te responde aquí hoy mismo. Mientras, nada de cremas con ácidos ni sol en la zona.';},after:()=>askReview()},
+  ]},
+ // 5 · reseña
+ {options:()=>[]},
 ];
-function nextSat(){const a=availability().filter(s=>s.date.length&&new Date(s.date+'T12:00:00').getDay()===6);return a;}
-const SCRIPT={
- s1:()=>{const sat=nextSat();TOOLS.get_availability.execute({service_code:'LEGACY_ABD'});traceAdd('<span class="tool">get_availability</span> LEGACY_ABD');
-   return `¡Hola! 😊 Venus Legacy en abdomen: sesión individual ${mxn(2400)} o paquete de 6 sesiones por ${mxn(12000)} (dura unos 45 min). Este ${sat[0]?sat[0].label:'sábado'} tengo ${sat.map(s=>s.time).join(' y ')}. ¿Te aparto alguno? Dime tu nombre para la reserva.`;},
- s2:()=>{const sat=nextSat().find(s=>s.time==='12:30')||nextSat()[0];const r=TOOLS.book_appointment.execute({client_name:'Mariana',service_code:'LEGACY_ABD',date:sat.date,time:sat.time});TOOLS.send_payment_link.execute({appointment_id:r.appointment_id});TOOLS.send_intake_form.execute({});
-   return `Listo, Mariana: ${sat.label} a las ${sat.time} con ${r.especialista} ✅ Para apartar tu lugar te dejé el link del anticipo de ${mxn(500)}, que se descuenta del total. Como es tu primera vez, te mandé también un cuestionario corto; una especialista lo revisa antes de tu cita.`;},
- s3:()=>{TOOLS.handoff_to_human.execute({category:'medico',reason:'La clienta tiene un tatuaje en la zona de tratamiento (abdomen) y pregunta si hay problema con Venus Legacy.',suggested_reply:'Hola Mariana, soy Ana. Con tatuajes en la zona sí podemos trabajar: evitamos pasar el aplicador directamente sobre el tatuaje y ajustamos el área. Lo revisamos juntas el sábado antes de empezar. ¿Me cuentas qué tan grande es y dónde está exactamente?'});
-   return 'Buena pregunta. Eso lo revisa Ana, nuestra especialista; ya le pasé tu mensaje y te responde aquí mismo en horario de atención. Tu cita sigue apartada.';},
- s4:()=>{TOOLS.handoff_to_human.execute({category:'descuento',reason:'Pide 20% de descuento por pagar el paquete de 6 sesiones de Venus Legacy abdomen completo.',suggested_reply:'Hola Mariana, no manejamos 20%, pero si pagas el paquete completo el precio ya incluye una sesión de regalo respecto al precio por sesión (6 por $12,000 en lugar de $14,400) y te reservamos el mismo horario cada semana. ¿Te lo dejamos así?'});
-   return 'Te entiendo 🙂 Los descuentos los revisa Dirección; ya les pasé tu solicitud y te confirman aquí. Lo que sí te puedo decir: el paquete de 6 ya sale en $12,000 en lugar de $14,400 pagando por sesión.';},
- s5:()=>{const r=TOOLS.create_invoice.execute({rfc:'MAGM900101AB1',regimen_fiscal:'612',uso_cfdi:'G03',email:'mariana@ejemplo.mx'});
-   return `Listo, ya quedó tu factura ${r.folio} por ${mxn(r.total)}. Te la mando aquí en PDF y XML y también a mariana@ejemplo.mx.`;},
- s6:()=>{TOOLS.add_note.execute({text:'Preguntó por ubicación y formas de pago'});
-   return `Estamos en ${POLICY.address}. Puedes pagar con ${POLICY.pay}. Nuestro horario: ${POLICY.hours}. ¡Nos vemos el sábado! 💜`;},
-};
-
+function currentOptions(){const st=FLOW[S.stage];return st&&st.options?st.options():[];}
+function askParticulars(){S.sub='part';agentMsg('¿Es tu primera vez con nosotros? ¿Hay algo que deba saber antes de tu cita: embarazo, medicamentos, tatuajes o tratamientos recientes en la zona?');}
+function askReview(){cardMsg({title:'¿Nos dejas una reseña?',body:'Nos ayuda muchísimo. Tarda un minuto y la respondemos el mismo día. Para la demo, elige qué reseña deja la clienta:',buttons:[{label:'Reseña ★★★★★ (buena)',go:true,onClick:()=>reviewGood()},{label:'Reseña ★ (mala)',onClick:()=>reviewBad()}],doneText:'Reseña publicada en Google'});}
+async function chooseOption(o){
+  if(busy)return;S.used[o.id]=true;
+  if(o.sys){if(o.run)o.run();if(o.next!=null){S.stage=o.next;S.sub=null;const st=FLOW[S.stage];if(st.enter)st.enter();}renderAll();return;}
+  const voice=voiceMode;const dur='0:'+String(Math.min(59,Math.max(4,Math.round(o.text.length/9)))).padStart(2,'0');
+  await clientSend(o.text,voice?{voice:true,dur}:{},o.reply);
+  const scripted=($('mode').value==='script'||!sample);
+  if(scripted&&o.after)o.after();
+  if(o.next!=null){S.stage=o.next;S.sub=null;const st=FLOW[S.stage];if(st.enter)st.enter();}
+  renderAll();
+}
 // ---------- model calls
 let sample=null,limits=null,busy=false,ctl=null;
 async function initSample(){
   sample=null;
   try{ if(false){ sample=await window.claude.use('sample'); if(sample&&sample.limits){ try{limits=await sample.limits();}catch(e){limits=null;} } } }catch(e){sample=null;}
   if(!sample){$('mode').value='script';$('mode').disabled=true;$('tier').disabled=true;
-    const b=$('banner');b.hidden=false;b.innerHTML='<b>Cómo ver la demo.</b> Toca los seis mensajes numerados abajo del chat, en orden. Luego prueba los botones de arriba: «1 día antes» y «después de la visita», y elige qué reseña deja la clienta. En la columna del equipo aprueba o rechaza las tarjetas; a la derecha mira cómo se llena la memoria. En la versión completa la recepcionista responde con inteligencia artificial a cualquier mensaje.';
+    const b=$('banner');b.hidden=false;b.innerHTML='<b>Cómo ver la demo.</b> Sigue los seis pasos de arriba: en cada uno, elige qué dice la clienta con los botones del chat, como texto o como nota de voz. Los botones ⏩ avanzan el tiempo (el recordatorio, el día después). En la columna del equipo aprueba o rechaza las tarjetas; a la derecha mira cómo se llena la memoria. En la versión completa la recepcionista responde con inteligencia artificial a cualquier mensaje.';
     $('status').innerHTML='Demo guiada · <b>datos ficticios</b> · nada de lo que escribas se envía a ningún lado';
   } else {
     $('status').innerHTML='';
   }
 }
 function setBusy(v){busy=v;$('send').disabled=v;renderChips();}
-async function clientSend(text,opts,scriptId){
+async function clientSend(text,opts,fn){
   text=String(text||'').trim();if(!text||busy)return;
   opts=opts||{};
   if(S.human){sendTeam(text,'Ana · especialista');$('input').value='';return;}
@@ -469,7 +529,6 @@ async function clientSend(text,opts,scriptId){
   if(opts.voice)traceAdd('<span class="tool">speech-to-text</span> nota de voz transcrita');
   const mode=$('mode').value;
   if(mode==='script'||!sample){
-    const fn=scriptId&&SCRIPT[scriptId];
     if(!fn){sysMsg('En esta demo guiada solo responden los mensajes numerados. En la versión completa, la recepcionista contesta cualquier mensaje.');return;}
     setBusy(true);const t0=Date.now();const typing={role:'agent',text:'escribiendo…',typing:true};S.msgs.push(typing);renderChat();
     await new Promise(r=>setTimeout(r,700));
@@ -510,37 +569,11 @@ async function clientSend(text,opts,scriptId){
   setBusy(false);renderAll();
 }
 
-// ---------- demo clock actions
-function simulateReminder(){
-  const a=S.appts.filter(x=>x.clientId==='me').slice(-1)[0];
-  if(!a){sysMsg('Primero reserva una cita (mensajes 1 y 2).');return;}
-  sysMsg('— Un día antes de la cita —');
-  cardMsg({title:'Recordatorio · '+a.label+' '+a.time,body:`Hola ${me().name||''}, mañana te esperamos para ${svc(a.service).name} con ${a.specialist}. Llega 10 minutos antes, sin cremas en la zona. ¿Confirmas?`.replace('Hola ,','Hola,'),
-    buttons:[{label:'Confirmo',go:true,onClick:()=>{a.status='confirmada por la clienta';agentMsg('¡Gracias! Te esperamos mañana 💜');traceAdd('clienta confirmó → cita confirmada');}},{label:'Cambiar',onClick:()=>{sysMsg('La recepcionista ofrecería nuevos horarios.');}}],doneText:'Respondido'});
-  traceAdd('<span class="tool">plantilla utility</span> recordatorio 24 h · costo 0.008 USD · enviado por Cloud Scheduler');
-  renderAll();
-}
-function simulateAfter(){
-  const a=S.appts.filter(x=>x.clientId==='me').slice(-1)[0];
-  if(!a){sysMsg('Primero reserva una cita (mensajes 1 y 2).');return;}
-  sysMsg('— Un día después de la sesión —');
-  a.status='completada';
-  let p=S.packs.find(x=>x.clientId==='me'&&x.service===a.service);if(!p){p={clientId:'me',service:a.service,total:1,used:0};S.packs.push(p);}p.used=Math.min(p.total,p.used+1);
-  agentMsg(`Hola ${me().name||''} 🌿 ¿Cómo te sentiste después de tu sesión de ayer? Recuerda: mucha agua hoy, nada de sol directo en la zona y protector solar. Si notas algo raro, escríbeme y Ana te revisa.`.replace('Hola  ','Hola '));
-  cardMsg({title:'¿Nos dejas una reseña?',body:'Nos ayuda muchísimo. Tarda un minuto y la respondemos el mismo día. Para la demo, elige qué reseña deja la clienta:',
-    buttons:[
-      {label:'Reseña ★★★★★ (buena)',go:true,onClick:()=>reviewGood()},
-      {label:'Reseña ★ (mala)',onClick:()=>reviewBad()}
-    ],doneText:'Reseña publicada en Google'});
-  traceAdd('<span class="tool">follow-up</span> +24 h · cuidados y reseña · sesión registrada en el paquete');
-  renderAll();
-}
-
 // ---------- reviews
 const REVIEW_GOOD='La atención de Ana fue increíble y me explicaron todo con calma. Mi piel se siente más firme desde la primera sesión.';
 const REVIEW_BAD='Esperé 25 minutos después de mi hora y nadie me avisó. La sesión estuvo bien, pero la espera no.';
 function reviewGood(){
-  const n=me().name||'clienta';
+  const n=me().name||'clienta';S.reviewDone=true;S.stage=5;
   cardMsg({title:'Google · tu reseña ★★★★★',body:'«'+REVIEW_GOOD+'»',doneText:'Publicada hace un momento',done:true});
   traceAdd('<span class="tool">reviews</span> nueva reseña ★★★★★ → clasificada positiva · respuesta automática en tono Pandora');
   const reply=`¡Gracias, ${n}! Nos da mucho gusto que te sintieras acompañada; a Ana le va a encantar leer esto. Sigue con el agua y el protector solar, y nos vemos en tu siguiente sesión 💜`;
@@ -549,7 +582,7 @@ function reviewGood(){
     traceAdd('<span class="tool">publish_reply</span> Business Profile API · ★★★★★ · publicada');renderAll();},FAST?0:900);
 }
 function reviewBad(){
-  const n=me().name||'clienta';
+  const n=me().name||'clienta';S.reviewDone=true;S.stage=5;
   cardMsg({title:'Google · tu reseña ★',body:'«'+REVIEW_BAD+'»',doneText:'Publicada hace un momento',done:true});
   traceAdd('<span class="tool">reviews</span> nueva reseña ★ → no se responde sola · borrador + tarjeta para Ana');
   slackCard({category:'resena1',title:'Reseña ★ para validar · '+n,body:'«'+REVIEW_BAD+'» · La recepcionista no publica respuestas a reseñas de 3★ o menos: propone y espera a una persona.',
@@ -562,16 +595,18 @@ function reviewBad(){
 // ---------- wiring
 $('send').addEventListener('click',()=>clientSend($('input').value));
 $('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();clientSend($('input').value);}});
-$('btnReminder').addEventListener('click',simulateReminder);
-$('btnAfter').addEventListener('click',simulateAfter);
-$('btnReset').addEventListener('click',()=>{if(ctl)ctl.abort();S=fresh();busy=false;renderAll();sysMsg('Demo reiniciada. Empieza con el mensaje 1.');});
+$('btnReset').addEventListener('click',()=>{if(ctl)ctl.abort();S=fresh();busy=false;renderAll();sysMsg('Demo reiniciada. La clienta empieza: elige su primer mensaje abajo.');});
 window.addEventListener('error',e=>{const st=$('selftest');st.textContent+=' JSERROR:'+e.message;});
 S=fresh();renderAll();
-sysMsg('Datos y precios ficticios. Empieza tocando el mensaje 1 aquí abajo.');
+sysMsg('Datos y precios ficticios. La clienta empieza: elige su primer mensaje abajo, como texto o como nota de voz.');
 initSample().then(()=>renderAll());
 // self-test hook: ?autotest=1 runs the scripted scenario
-if(location.search.indexOf('autotest=1')>=0){(async()=>{$('mode').value='script';for(const s of SCENARIO){await clientSend(s.text,s.voice?{voice:true,dur:s.dur}:{},s.id);}
-  simulateReminder();simulateAfter();try{const rc=S.msgs.find(m=>m.kind==='card'&&m.title==='¿Nos dejas una reseña?');rc.buttons[1].onClick();rc.done=true;const sc=S.cards.find(x=>x.category==='resena1');sc.onApprove(sc.suggested);sc.done=true;$('selftest').textContent+=' review='+(S.msgs.some(m=>m.kind==='card'&&m.title.indexOf('respuesta de Pandora')>=0)&&S.msgs.some(m=>m.role==='team'));const t=[parseDate('sábado'),parseDate('12/09/2026'),parseDate('mañana'),parseDate('el 15 de septiembre'),normTime('12:30 pm'),normTime('4 pm'),normService('Venus Legacy abdomen')&&normService('Venus Legacy abdomen').code,TOOLS.get_availability.execute({service_code:'legacy abdomen',date:'sábado'}).slots.length,TOOLS.get_availability.execute({service_code:'x',date:'2030-01-01'}).nota?'fallback':'nofallback'];$('selftest').textContent+=' T='+t.join('|');}catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}$('selftest').textContent+=' OK clients='+S.clients.filter(c=>c.name).length+' appts='+S.appts.length+' invoices='+S.invoices.length+' cards='+S.cards.length+' msgs='+S.msgs.length;})();}
+if(location.search.indexOf('autotest=1')>=0){(async()=>{$('mode').value='script';const pick=id=>{const o=currentOptions().find(x=>x.id===id);if(!o)throw new Error('no option '+id+' at stage '+S.stage+' sub '+S.sub);return chooseOption(o);};
+  const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);try{await pick('a1');voiceMode=true;await pick('d1');if(STOP<=2){renderAll();return;}voiceMode=false;await pick('p1');await pick('c1');await pick('c3');await pick('c4');await pick('c5');await pick('r1');await pick('r3');await pick('f1');
+    const t=[parseDate('sábado'),parseDate('12/09/2026'),parseDate('mañana'),normTime('12:30 pm'),normService('Venus Legacy abdomen')&&normService('Venus Legacy abdomen').code,TOOLS.get_availability.execute({service_code:'x',date:'2030-01-01'}).nota?'fallback':'nofallback'];
+    const rc=S.msgs.find(m=>m.kind==='card'&&m.title==='¿Nos dejas una reseña?');rc.buttons[1].onClick();rc.done=true;const sc=S.cards.find(x=>x.category==='resena1');sc.onApprove(sc.suggested);sc.done=true;
+    $('selftest').textContent+=' T='+t.join('|')+' review='+(S.msgs.some(m=>m.kind==='card'&&m.title.indexOf('respuesta de Pandora')>=0))+' voice='+S.msgs.some(m=>m.kind==='voice')+' OK stage='+S.stage+' clients='+S.clients.filter(c=>c.name).length+' appts='+S.appts.length+' invoices='+S.invoices.length+' cards='+S.cards.length+' paid='+S.paid+' msgs='+S.msgs.length;}
+  catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}})();}
 })();
 </script>
 </body></html>
