@@ -381,7 +381,7 @@ const TOOLS={
     inputSchema:{type:'object',properties:{appointment_id:{type:'string'}},required:['appointment_id']},
     execute:(inp)=>{const a=S.appts.find(x=>x.id===inp.appointment_id&&x.clientId==='me')||S.appts.filter(x=>x.clientId==='me').slice(-1)[0];if(!a)throw new Error('no hay cita');
       cardMsg({title:'Anticipo · '+mxn(POLICY.deposit),body:`Para apartar tu lugar: ${svc(a.service).name}, ${a.label} ${a.time}. Se descuenta del total. Cancelación sin costo hasta 24 h antes.`,
-        buttons:[{label:'Pagar con tarjeta (simulado)',go:true,onClick:()=>{a.status='confirmada · anticipo pagado';sysMsg('Pago recibido · '+mxn(POLICY.deposit));agentMsg(`¡Listo, ${me().name||''}! Tu lugar quedó apartado para el ${a.label} a las ${a.time} con ${a.specialist} ✅ Te recuerdo un día antes.`.replace(', !','!'));traceAdd('<span class="tool">webhook de pago</span> anticipo recibido → cita confirmada');}}],doneText:'Pagado'});
+        buttons:[{label:'Pagar con tarjeta (simulado)',go:true,onClick:()=>{a.status='confirmada · anticipo pagado';S.paid=true;sysMsg('Pago recibido · '+mxn(POLICY.deposit));agentMsg(`¡Listo, ${me().name||''}! Tu lugar quedó apartado para el ${a.label} a las ${a.time} con ${a.specialist} ✅ Te recuerdo un día antes.`.replace(', !','!'));traceAdd('<span class="tool">webhook de pago</span> anticipo recibido → cita confirmada');}}],doneText:'Pagado'});
       traceAdd('<span class="tool">send_payment_link</span> anticipo '+mxn(POLICY.deposit));return {ok:true,link:'https://pago.ejemplo/'+a.id};}},
   send_intake_form:{description:'Envía el cuestionario previo de salud (obligatorio antes de la primera sesión). La especialista lo revisa.',
     inputSchema:{type:'object',properties:{}},
@@ -440,7 +440,7 @@ function nextSat(){return availability().filter(x=>new Date(x.date+'T12:00:00').
 function weekdayPM(){return availability().find(x=>new Date(x.date+'T12:00:00').getDay()!==6&&parseInt(x.time,10)>=16);}
 function priceLine(){const sv=svc(S.svcCode);return `sesión individual ${mxn(sv.session)}${sv.pack?` o paquete de ${sv.pack.n} por ${mxn(sv.pack.price)}`:''}`;}
 function myAppt(){return S.appts.filter(x=>x.clientId==='me').slice(-1)[0];}
-function bookAt(slot){const r=TOOLS.book_appointment.execute({client_name:'Mariana',service_code:S.svcCode,date:slot.date,time:slot.time});TOOLS.send_payment_link.execute({appointment_id:r.appointment_id});TOOLS.send_intake_form.execute({});return r;}
+function bookAt(slot){return TOOLS.book_appointment.execute({client_name:'Mariana',service_code:S.svcCode,date:slot.date,time:slot.time});}
 const FLOW=[
  // 0 · quiero una cita
  {options:()=>[
@@ -453,24 +453,22 @@ const FLOW=[
  {options:()=>S.sub==='part'?[
    {id:'p1',text:'Tengo un tatuaje en la zona, ¿hay problema?',next:2,reply:()=>{TOOLS.handoff_to_human.execute({category:'medico',reason:'La clienta tiene un tatuaje en la zona de tratamiento y pregunta si hay problema.',suggested_reply:'Hola Mariana, soy Ana. Con tatuajes en la zona sí podemos trabajar: evitamos pasar el aplicador directamente sobre el tatuaje y ajustamos el área. Lo revisamos juntas antes de empezar. ¿Me cuentas qué tan grande es y dónde está exactamente?'});
      return 'Buena pregunta. Eso lo revisa Ana, nuestra especialista; ya le pasé tu mensaje y te responde aquí mismo en horario de atención. Tu cita sigue apartada.';}},
-   {id:'p2',text:'Es mi primera vez, ¿duele?',next:2,reply:()=>{TOOLS.add_note.execute({text:'Primera vez; preguntó si duele'});return 'No es doloroso: la mayoría lo describe como una piedra caliente que recorre la zona, y la especialista ajusta la energía a tu comodidad. Si tienes alguna condición o un tratamiento reciente, cuéntamelo y Ana lo revisa antes de tu cita.';}},
-   {id:'p3',text:'Nada especial, es todo',next:2,reply:()=>{TOOLS.add_note.execute({text:'Sin particularidades declaradas'});return 'Perfecto, lo anoto. Cualquier cosa que surja antes del sábado, me escribes.';}},
+   {id:'p2',text:'Es mi primera vez, ¿duele?',next:2,reply:()=>{recordIntake('Primera vez · sin condiciones declaradas · preguntó si duele');return 'No es doloroso: la mayoría lo describe como una piedra caliente que recorre la zona, y la especialista ajusta la energía a tu comodidad. Si tienes alguna condición o un tratamiento reciente, cuéntamelo y Ana lo revisa antes de tu cita.';}},
+   {id:'p3',text:'Nada especial, es todo',next:2,reply:()=>{recordIntake('Sin alergias, embarazo ni tratamientos recientes declarados');return 'Perfecto, lo anoto. Cualquier cosa que surja antes del sábado, me escribes.';}},
  ]:[
    {id:'d1',text:'El sábado a las doce y media porfa, me llamo Mariana',reply:()=>{const sat=nextSat().find(x=>x.time==='12:30')||nextSat()[0];const r=bookAt(sat);
-     return `Listo, Mariana: ${sat.label} a las ${sat.time} con ${r.especialista} ✅ Para apartar tu lugar te dejé el link del anticipo de ${mxn(POLICY.deposit)}, que se descuenta del total. Como es tu primera vez, te mandé también un cuestionario corto; una especialista lo revisa antes de tu cita.`;},
+     return `Listo, Mariana: ${sat.label} a las ${sat.time} con ${r.especialista} ✅ Antes de tu cita te hago dos preguntas rápidas.`;},
      after:()=>askParticulars()},
    {id:'d2',text:'Mejor entre semana por la tarde, me llamo Mariana',reply:()=>{const sl=weekdayPM()||availability()[0];const r=bookAt(sl);
-     return `Listo, Mariana: ${sl.label} a las ${sl.time} con ${r.especialista} ✅ Para apartar tu lugar te dejé el link del anticipo de ${mxn(POLICY.deposit)}, que se descuenta del total. Como es tu primera vez, te mandé también un cuestionario corto; una especialista lo revisa antes de tu cita.`;},
+     return `Listo, Mariana: ${sl.label} a las ${sl.time} con ${r.especialista} ✅ Antes de tu cita te hago dos preguntas rápidas.`;},
      after:()=>askParticulars()},
  ]},
  // 2 · costo y pago
- {enter:()=>{if($('mode').value==='script'||!sample)agentMsg(`Sobre el costo: ${priceLine()}. El anticipo de ${mxn(POLICY.deposit)} se descuenta del total y puedes pagar el resto en el salón. ¿Alguna duda sobre el precio o cómo pagar?`);},
+ {enter:()=>{const has=S.msgs.some(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0);if($('mode').value==='script'||!sample)agentMsg(`Sobre el costo: ${priceLine()}. Para apartar tu lugar hay un anticipo de ${mxn(POLICY.deposit)} que se descuenta del total; el resto lo pagas en el salón. Te dejo el link aquí. ¿Alguna duda sobre el precio o cómo pagar?`);if(!has){const a=myAppt();if(a)TOOLS.send_payment_link.execute({appointment_id:a.id});}},
   options:()=>{const o=[];
    if(!S.used.c1)o.push({id:'c1',text:'¿Me haces 20% de descuento si pago el paquete completo?',reply:()=>{const sv=svc(S.svcCode);TOOLS.handoff_to_human.execute({category:'descuento',reason:`Pide 20% de descuento por pagar el paquete completo de ${sv.name}.`,suggested_reply:`Hola Mariana, no manejamos 20%, pero el paquete completo ya incluye descuento frente al precio por sesión (${sv.pack?sv.pack.n+' por '+mxn(sv.pack.price)+' en lugar de '+mxn(sv.pack.n*sv.session):''}) y te reservamos el mismo horario cada semana. ¿Te lo dejamos así?`});
      return 'Te entiendo 🙂 Los descuentos los revisa Dirección; ya les pasé tu solicitud y te confirman aquí mismo. Lo que sí te puedo decir: el paquete completo ya sale más barato que pagar sesión por sesión.';}});
    if(!S.used.c2)o.push({id:'c2',text:'¿Cómo puedo pagar?',reply:()=>{TOOLS.add_note.execute({text:'Preguntó formas de pago'});return `Puedes pagar con ${POLICY.pay}. El anticipo va por el link que te dejé arriba (tarjeta) y el resto el día de tu cita. Estamos en ${POLICY.address}.`;}});
-   if(!S.paid)o.push({id:'c3',text:'Pagar el anticipo (simulado)',label:'Pagar el anticipo (simulado)',reply:()=>{const a=myAppt();if(a)a.status='confirmada · anticipo pagado';S.paid=true;S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0).forEach(m=>{m.done=true;});traceAdd('<span class="tool">webhook de pago</span> anticipo recibido → cita confirmada');
-     return `¡Listo, Mariana! Tu lugar quedó apartado${a?` para el ${a.label} a las ${a.time} con ${a.specialist}`:''} ✅ Te recuerdo un día antes.`;}});
    if(!S.used.c4)o.push({id:'c4',text:'Necesito factura. RFC MAGM900101AB1, régimen 612, uso G03, correo mariana@ejemplo.mx',reply:()=>{const r=TOOLS.create_invoice.execute({rfc:'MAGM900101AB1',regimen_fiscal:'612',uso_cfdi:'G03',email:'mariana@ejemplo.mx'});return `Listo, ya quedó tu factura ${r.folio} por ${mxn(r.total)}. Te la mando aquí en PDF y XML y también a mariana@ejemplo.mx.`;}});
    if(S.paid)o.push({id:'c5',sys:true,label:'Un día antes de la cita',next:3,run:()=>{}});
    return o;}},
@@ -494,6 +492,7 @@ const FLOW=[
  {options:()=>[]},
 ];
 function currentOptions(){const st=FLOW[S.stage];return st&&st.options?st.options():[];}
+function recordIntake(summary){me().consents.datos=true;TOOLS.add_note.execute({text:summary});slackCard({category:'intake',title:'Cuestionario previo listo · '+(me().name||'clienta nueva'),body:summary+'. Revisar antes de la cita.',okLabel:'Revisado, sin contraindicaciones',onOk:()=>{const a=myAppt();if(a)a.status=a.status.replace('reservada','reservada · cuestionario ok');renderMemory();}});traceAdd('<span class="tool">record_intake</span> respuestas guardadas → tarjeta para la especialista');}
 function askParticulars(){S.sub='part';agentMsg('¿Es tu primera vez con nosotros? ¿Hay algo que deba saber antes de tu cita: embarazo, medicamentos, tatuajes o tratamientos recientes en la zona?');}
 function askReview(){cardMsg({title:'¿Nos dejas una reseña?',body:'Nos ayuda muchísimo. Tarda un minuto y la respondemos el mismo día. Para la demo, elige qué reseña deja la clienta:',buttons:[{label:'Reseña ★★★★★ (buena)',go:true,onClick:()=>reviewGood()},{label:'Reseña ★ (mala)',onClick:()=>reviewBad()}],doneText:'Reseña publicada en Google'});}
 async function chooseOption(o){
@@ -602,10 +601,10 @@ sysMsg('Datos y precios ficticios. La clienta empieza: elige su primer mensaje a
 initSample().then(()=>renderAll());
 // self-test hook: ?autotest=1 runs the scripted scenario
 if(location.search.indexOf('autotest=1')>=0){(async()=>{$('mode').value='script';const pick=id=>{const o=currentOptions().find(x=>x.id===id);if(!o)throw new Error('no option '+id+' at stage '+S.stage+' sub '+S.sub);return chooseOption(o);};
-  const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);try{await pick('a1');voiceMode=true;await pick('d1');if(STOP<=2){renderAll();return;}voiceMode=false;await pick('p1');await pick('c1');await pick('c3');await pick('c4');await pick('c5');await pick('r1');await pick('r3');await pick('f1');
+  const STOP=parseInt((location.search.match(/stop=(\d)/)||[])[1]||'9',10);try{await pick('a1');voiceMode=true;await pick('d1');if(STOP<=2){renderAll();return;}voiceMode=false;await pick('p1');await pick('c1');{const pc=S.msgs.find(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0);pc.buttons[0].onClick();pc.done=true;renderAll();}await pick('c4');await pick('c5');await pick('r1');await pick('r3');await pick('f1');
     const t=[parseDate('sábado'),parseDate('12/09/2026'),parseDate('mañana'),normTime('12:30 pm'),normService('Venus Legacy abdomen')&&normService('Venus Legacy abdomen').code,TOOLS.get_availability.execute({service_code:'x',date:'2030-01-01'}).nota?'fallback':'nofallback'];
     const rc=S.msgs.find(m=>m.kind==='card'&&m.title==='¿Nos dejas una reseña?');rc.buttons[1].onClick();rc.done=true;const sc=S.cards.find(x=>x.category==='resena1');sc.onApprove(sc.suggested);sc.done=true;
-    $('selftest').textContent+=' T='+t.join('|')+' review='+(S.msgs.some(m=>m.kind==='card'&&m.title.indexOf('respuesta de Pandora')>=0))+' voice='+S.msgs.some(m=>m.kind==='voice')+' OK stage='+S.stage+' clients='+S.clients.filter(c=>c.name).length+' appts='+S.appts.length+' invoices='+S.invoices.length+' cards='+S.cards.length+' paid='+S.paid+' msgs='+S.msgs.length;}
+    $('selftest').textContent+=' T='+t.join('|')+' review='+(S.msgs.some(m=>m.kind==='card'&&m.title.indexOf('respuesta de Pandora')>=0))+' voice='+S.msgs.some(m=>m.kind==='voice')+' OK stage='+S.stage+' clients='+S.clients.filter(c=>c.name).length+' appts='+S.appts.length+' invoices='+S.invoices.length+' cards='+S.cards.length+' anticipoCards='+S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Anticipo')===0).length+' intakeCards='+S.msgs.filter(m=>m.kind==='card'&&m.title.indexOf('Cuestionario')===0).length+' paid='+S.paid+' msgs='+S.msgs.length;}
   catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}})();}
 })();
 </script>
