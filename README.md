@@ -5,6 +5,7 @@ sugeridos; no se envía nada a ningún servidor. Todos los nombres, precios y da
 
 - **Inicio** (elige una demo): https://sergeyshk.github.io/pandora-demo/
 - **Un día en Pandora** (recepcionista por WhatsApp, aprobaciones del equipo, memoria): https://sergeyshk.github.io/pandora-demo/recepcion/
+- **Los números del lunes** (analista, resumen semanal, equipos conectados): https://sergeyshk.github.io/pandora-demo/datos/
 - **Contenido sin estrés** (investigación → diseño → aprobación → publicación → resultados): https://sergeyshk.github.io/pandora-demo/contenido/
 
 Páginas HTML sin dependencias, salvo las fuentes de Google Fonts.
