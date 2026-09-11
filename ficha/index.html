@@ -1,0 +1,594 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"></head><body><title>La ficha que se arma sola</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+.back{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12px;color:#C2559A;text-decoration:none;margin-left:10px;letter-spacing:0}
+.back:hover{text-decoration:underline}
+:root{--plum:#3B1531;--plum-2:#4E1F42;--orchid:#C2559A;--orchid-soft:#E7B7D3;--blush:#F5E6EE;--cream:#FBF7F8;--ink:#24191F;--muted:#7A6A74;--line:#E6D7DF;--gold:#C8A15B;--white:#FFFFFF;--sage:#2F7C74;--warn:#B26A1B;--bad:#B4322F;--blue:#3A8FD9;--violet:#6A5AA8;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+header{padding:16px 22px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;font-weight:600;color:var(--muted);margin:0 0 2px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;line-height:1;margin:0}
+h1 em{font-style:italic;color:var(--orchid)}
+.sub{font-size:13px;color:var(--muted);margin:4px 0 0;max-width:86ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{font:inherit;font-size:12.5px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.ctl button.primary{background:var(--plum);color:#fff;border-color:var(--plum)}
+.ctl button.on{background:var(--orchid);color:#fff;border-color:var(--orchid)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--orchid);outline-offset:2px}
+
+.searchbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--blush)}
+.sbox{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 14px;min-width:310px;box-shadow:0 2px 8px rgba(59,21,49,.05)}
+.sbox .mag{color:var(--muted);font-size:16px;line-height:1}
+.sbox input{font:inherit;font-size:14px;border:0;outline:0;background:transparent;color:var(--ink);width:190px}
+.sbox input::placeholder{color:var(--muted)}
+.mic{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--cream);border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--plum);white-space:nowrap}
+.mic.rec{background:var(--orchid);color:#fff;border-color:var(--orchid);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.who-chips{display:flex;flex-wrap:wrap;gap:6px}
+.who-chips button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.who-chips button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.buildtime{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);margin-left:auto}
+
+.pills{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--white)}
+.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 11px;background:var(--cream);cursor:pointer;font:inherit;text-align:left;opacity:.35;transition:opacity .25s ease,border-color .2s ease,transform .2s ease}
+.pill.on{opacity:1}
+.pill.sel{border-color:var(--sc);transform:translateY(-1px);box-shadow:0 4px 12px rgba(59,21,49,.08)}
+.pill .dot{width:9px;height:9px;border-radius:50%;background:var(--sc);flex:none}
+.pill .nm{font-size:12.5px;font-weight:500}
+.pill .ct{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.pill .ct b{color:var(--sc);font-weight:600}
+
+.banner{margin:14px 22px 0;padding:10px 14px;border:1px solid var(--gold);background:#FFF8E8;border-radius:10px;font-size:13px}
+.banner b{font-weight:600}
+
+.grid{display:grid;grid-template-columns:340px minmax(400px,1.15fr) minmax(340px,1fr);gap:18px;padding:18px 22px 30px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.panel h3 small{flex:none}
+.panel h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:700;margin:0 0 9px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400}
+
+.idcard{background:var(--plum);color:#fff;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.idhead{display:flex;gap:12px;align-items:center}
+.av{width:54px;height:54px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:22px;color:var(--plum);background:linear-gradient(150deg,#F3D9E6,#D9A9C7)}
+.idhead .nm{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;font-weight:600;line-height:1.05}
+.idhead .mt{font-size:11.5px;color:var(--orchid-soft);font-family:"IBM Plex Mono",monospace;margin-top:3px}
+.seg{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 9px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
+.seg.riesgo{background:rgba(180,50,47,.22);border-color:#E2A3A1;color:#FFD9D8}
+.seg.nueva{background:rgba(47,124,116,.25);border-color:#8FC7C1;color:#D6F0EC}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile{background:rgba(255,255,255,.09);border-radius:9px;padding:8px 10px}
+.tile b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;font-weight:600;line-height:1;color:var(--orchid-soft)}
+.tile span{font-size:11px;opacity:.85}
+.idrows{font-size:12.5px;display:flex;flex-direction:column;gap:5px}
+.idrows div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(255,255,255,.18);padding-bottom:4px}
+.idrows div:last-child{border-bottom:0}
+.idrows span:first-child{color:var(--orchid-soft);white-space:nowrap}
+.idrows span:last-child{text-align:right}
+
+.kv{font-size:13px;display:flex;flex-direction:column;gap:6px;margin:0}
+.kv .r{display:flex;gap:10px;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.kv .r:last-child{border-bottom:0;padding-bottom:0}
+.kv .k{color:var(--muted);white-space:nowrap}
+.kv .v{text-align:right}
+.alert{border-left:3px solid var(--bad);background:#FDF3F2;border-radius:6px;padding:7px 10px;font-size:12.5px;margin-top:8px}
+.alert.warn{border-left-color:var(--warn);background:#FFF8E8}
+.alert.ok{border-left-color:var(--sage);background:#EEF6F4}
+.alert b{font-weight:600}
+
+.fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.foto{aspect-ratio:3/4;border-radius:7px;position:relative;overflow:hidden;background:linear-gradient(150deg,#E7B7D3,#8C4C7C);display:flex;align-items:flex-end;padding:5px}
+.foto::before{content:"";position:absolute;inset:0;backdrop-filter:blur(2px);background:repeating-linear-gradient(115deg,rgba(255,255,255,.20) 0 6px,rgba(255,255,255,0) 6px 13px)}
+.foto span{position:relative;font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);line-height:1.1}
+.foto.empty{background:var(--blush);border:1px dashed var(--line);align-items:center;justify-content:center}
+.foto.empty span{color:var(--muted);text-shadow:none;text-align:center}
+
+.curso{display:flex;gap:14px;align-items:center}
+.curso .txt{flex:1;min-width:0}
+.curso .ttl{font-weight:600;font-size:14px}
+.curso .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.win{margin-top:8px;background:var(--blush);border-radius:8px;padding:7px 10px;font-size:12.5px}
+
+.bars{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.brow{display:grid;grid-template-columns:42px 1fr 82px;gap:8px;align-items:center;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+.btrack{height:12px;background:var(--blush);border-radius:3px;overflow:hidden}
+.btrack i{display:block;height:100%;background:var(--orchid);border-radius:3px;min-width:2px}
+.btrack i.zero{background:var(--line)}
+.brow .val{text-align:right;color:var(--ink)}
+.axis{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
+
+.tl{display:flex;flex-direction:column;gap:0}
+.tl details{border-left:2px solid var(--line);padding:0 0 12px 14px;position:relative;margin-left:5px}
+.tl details:last-child{padding-bottom:0}
+.tl details::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--orchid);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.tl details.ev::before{background:var(--gold)}
+.tl details.bad::before{background:var(--bad)}
+.tl summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.tl summary::-webkit-details-marker{display:none}
+.tl .d{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);width:100%}
+.tl .t{font-weight:600;font-size:13.5px}
+.tl .tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.04em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:0 7px;color:var(--orchid)}
+.tl .tag.sage{color:var(--sage)}.tl .tag.gold{color:var(--gold)}.tl .tag.bad{color:var(--bad)}.tl .tag.muted{color:var(--muted)}
+.tl .det{margin-top:7px;font-size:12.5px}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:7px}
+.params div{background:var(--cream);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.params .pk{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block}
+.params .pv{font-size:12.5px;font-weight:500}
+.voice{display:flex;align-items:center;gap:8px;background:var(--blush);border-radius:999px;padding:5px 11px;width:fit-content;max-width:100%}
+.wave{display:flex;align-items:center;gap:2px;height:16px}
+.wave i{display:block;width:2px;background:var(--orchid);border-radius:1px}
+.voice .dur{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted)}
+.tr{margin:6px 0 0;font-size:12.5px;font-style:italic;color:var(--ink)}
+
+.sug{border:1px solid var(--line);border-left:3px solid var(--orchid);border-radius:9px;padding:10px 12px;margin-bottom:9px;background:var(--cream)}
+.sug.done{opacity:.6;border-left-color:var(--sage)}
+.sug .st{font-weight:600;font-size:13.5px}
+.sug .why{margin:6px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+.sug .why li{margin:1px 0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.btn.ok{background:var(--sage);color:#fff;border-color:var(--sage)}
+.btn.main{background:var(--plum);color:#fff;border-color:var(--plum)}
+.btn[disabled]{opacity:.5;cursor:default}
+.done-note{font-size:12px;color:var(--sage);margin-top:6px;font-family:"IBM Plex Mono",monospace}
+
+.draft .head{display:flex;justify-content:space-between;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);margin-bottom:6px}
+.draft textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;min-height:96px;background:var(--white);color:var(--ink)}
+.draft .mode{font-size:12px;color:var(--muted);margin-top:6px}
+
+.trace{list-style:none;margin:0;padding:0;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);max-height:240px;overflow:auto}
+.trace li{padding:5px 0;border-top:1px dashed var(--line);line-height:1.45}
+.trace li:first-child{border-top:0}
+.trace b{color:var(--ink);font-weight:500}
+.trace .tool{color:var(--sage)}
+.trace .hum{color:var(--warn)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.empty{font-size:12.5px;color:var(--muted);font-style:italic;margin:0}
+.foot{margin:0 22px 34px;font-size:12.5px;color:var(--muted);max-width:90ch}
+
+.dv[data-src="wa"]{--sc:#2F7C74}
+.dv[data-src="agenda"]{--sc:#3B1531}
+.dv[data-src="aparato"]{--sc:#3A8FD9}
+.dv[data-src="pagos"]{--sc:#8A6B1F}
+.dv[data-src="fotos"]{--sc:#C2559A}
+.dv[data-src="resenas"]{--sc:#B26A1B}
+.dv[data-src="notas"]{--sc:#6A5AA8}
+.xray .dv.hl{outline:1px dashed var(--sc);outline-offset:3px;border-radius:3px}
+.xray .dv.hl::after{content:attr(data-lbl);font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--sc);border:1px solid var(--sc);background:#fff;border-radius:999px;padding:0 5px;margin-left:5px;white-space:nowrap;vertical-align:2px;letter-spacing:.03em}
+.xray .idcard .dv.hl::after{background:var(--plum)}
+.dvb{display:block}
+#selftest{display:none}
+@media (max-width:1240px){.grid{grid-template-columns:320px 1fr}.col.c3{grid-column:1/-1}.col.c3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.col.c3{display:flex}.buildtime{margin-left:0}}
+</style>
+
+<header>
+  <div>
+    <p class="brand">Pandora Beauty Lab · prototipo <a class="back" href="../">← todas las demos</a></p>
+    <h1>La ficha que <em>se arma sola</em></h1>
+    <p class="sub">La especialista escribe —o dicta— un nombre y en dos segundos tiene delante todo lo que el salón sabe de esa clienta: sus visitas, los parámetros exactos de cada aparato, lo que prefiere, lo que pagó, sus fotos protegidas y qué conviene proponerle hoy. Nadie captura nada a mano: la ficha se arma sola desde siete fuentes.</p>
+  </div>
+  <div class="ctl">
+    <button type="button" id="btnXray">Rayos X de datos</button>
+    <button type="button" id="btnReset" class="primary">Reiniciar demo</button>
+  </div>
+</header>
+
+<div class="searchbar">
+  <div class="sbox"><span class="mag">⌕</span><input id="q" type="text" autocomplete="off" placeholder="Buscar clienta…" aria-label="Buscar clienta"><button type="button" class="mic" id="btnMic">🎙 Dictar</button></div>
+  <div class="who-chips" id="whoChips"></div>
+  <span class="buildtime" id="buildTime"></span>
+</div>
+
+<div class="pills" id="pills"></div>
+
+<div class="banner"><b>Cómo ver la demo.</b> Cambia de clienta con los botones de arriba o dicta un nombre. Enciende <b>Rayos X de datos</b> para ver de dónde salió cada dato y haz clic en una fuente para aislarla. A la derecha, el asistente propone qué hacer hoy con cada clienta: ábrelo, revisa el mensaje y envíalo.</div>
+
+<div class="grid">
+  <section class="col">
+    <div class="idcard" id="idcard"></div>
+    <div class="panel" id="prefs"></div>
+    <div class="panel" id="salud"></div>
+    <div class="panel" id="fotos"></div>
+  </section>
+  <section class="col">
+    <div class="panel" id="curso"></div>
+    <div class="panel"><h3>Historia <small>con parámetros</small></h3><div class="tl" id="timeline"></div></div>
+    <div class="panel" id="gasto"></div>
+  </section>
+  <section class="col c3">
+    <div class="panel" id="sugPanel"></div>
+    <div class="panel draft" id="draftPanel" hidden></div>
+    <div class="panel"><h3>Lo que hizo el asistente <small>en esta ficha</small></h3><ul class="trace" id="log"></ul></div>
+  </section>
+</div>
+
+<p class="foot">Maqueta guiada con datos ficticios: clientas, precios, parámetros de los equipos y reseñas son inventados para la demostración. En la versión real, esta misma ficha se arma con los datos del salón y las fotos nunca salen de él.</p>
+<div id="selftest"></div>
+
+<script>
+(function(){
+const FAST=location.search.indexOf('autotest=1')>=0;
+const wait=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'$'+n.toLocaleString('es-MX')+' MXN';
+const nowStr=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+
+// ---------- fuentes de datos
+const SRC={
+ wa:{nm:'WhatsApp',what:'mensajes y preferencias'},
+ agenda:{nm:'Agenda',what:'visitas y especialista'},
+ aparato:{nm:'Aparatos',what:'parámetros de cada sesión'},
+ pagos:{nm:'Pagos',what:'paquetes y facturas'},
+ fotos:{nm:'Fotos',what:'galería con consentimiento'},
+ resenas:{nm:'Reseñas',what:'Google Maps'},
+ notas:{nm:'Notas de voz',what:'dictado de la especialista'},
+};
+const SRCK=Object.keys(SRC);
+const dv=(src,html)=>'<span class="dv" data-src="'+src+'" data-lbl="'+SRC[src].nm+'">'+html+'</span>';
+const dvb=(src,html)=>'<div class="dv dvb" data-src="'+src+'" data-lbl="'+SRC[src].nm+'">'+html+'</div>';
+
+// ---------- clientas (ficticias)
+const CLIENTS={
+mariana:{
+ nombre:'Mariana Ríos Quintero',ini:'MR',edad:34,desde:'marzo 2024',
+ seg:'Fiel · alto valor',segCls:'',
+ tel:'+52 55 •••• 4417',mail:'m.rios•••@gmail.com',origen:'Recomendación de Andrea G.',cumple:'4 de octubre · en 23 días',
+ tiles:[['17','visitas'],[money(38400).replace(' MXN',''),'valor de vida'],['34 días','frecuencia media'],['94%','asistencia']],
+ rows:[['Última visita','hace 12 días · 30 ago'],['Especialista de siempre','Sofía · 12 de 17 visitas'],['Reseñas','1 reseña · 5★ · respondida'],['Facturación','RFC guardado · 3 CFDI']],
+ buildMs:1.4,
+ prefs:[['Horario','sábados 10:00 · 9 de 17 citas'],['Especialista','Sofía'],['Canal','prefiere notas de voz'],['En cabina','música suave, sin perfume fuerte'],['Idioma','español']],
+ prefNote:{cls:'ok',txt:'<b>La recepcionista ya lo aplica:</b> le ofrece primero el sábado temprano con Sofía y le contesta con audio.'},
+ salud:[['Alergias','ninguna registrada'],['Medicamentos','ninguno'],['Embarazo / lactancia','no'],['Rutina en casa','retinol por las noches']],
+ saludAlert:{cls:'',txt:'<b>Antes de IPL:</b> suspender retinol 5 días. El asistente lo recuerda solo al confirmar la cita.'},
+ consent:{ok:true,txt:'Consentimiento de fotos firmado el 12 mar 2025'},
+ fotos:[['ses. 1','7 jun'],['ses. 2','5 jul'],['ses. 3','2 ago'],['ses. 4','30 ago']],
+ curso:{ttl:'Venus Versa · IPL axilas',done:4,total:6,meta:'Paquete de 6 pagado completo · '+money(4500),
+   win:'<b>Ventana ideal: 18–24 sep.</b> El protocolo pide 3 a 4 semanas entre sesiones; la última fue el 30 de agosto.'},
+ gastoTtl:'Gasto por mes',gasto:[['abr',1200],['may',2800],['jun',5700],['jul',0],['ago',1200],['sep',0]],
+ gastoNote:'Junio incluye el paquete completo; por eso julio y agosto aparecen en cero aunque sí vino: las sesiones ya estaban pagadas.',
+ tl:[
+  {d:'30 ago 2026',t:'Venus Versa · IPL axilas',tag:'sesión 4 de 6',tagCls:'',who:'Sofía · 12 min',open:true,
+   params:[['Aparato','Venus Versa · cabezal IPL'],['Nivel','3.0'],['Duración','12 min'],['Reacción','eritema leve, 20 min']],
+   voice:{dur:'0:19',tr:'Mariana toleró bien el nivel 3, sin molestia. La próxima podemos subir a 3.5 si la piel sigue igual. Le recordé no depilarse con cera entre sesiones.'},
+   pay:'incluido en el paquete'},
+  {d:'16 ago 2026',t:'Ritual facial de cabina',tag:'suelto',tagCls:'sage',who:'Ana · 60 min',
+   params:[['Aparato','sin equipo'],['Duración','60 min'],['Pago','efectivo']],pay:money(1200)},
+  {d:'2 ago 2026',t:'Venus Versa · IPL axilas',tag:'sesión 3 de 6',tagCls:'',who:'Sofía · 12 min',
+   params:[['Aparato','Venus Versa · cabezal IPL'],['Nivel','3.0'],['Duración','12 min'],['Reacción','sin reacción']],pay:'incluido en el paquete'},
+  {d:'12 jul 2026',t:'Reseña en Google · 5★',tag:'respondida en 4 min',tagCls:'gold',cls:'ev',src:'resenas',
+   text:'«Sofía es increíble, explica todo y nunca me sentí presionada a comprar de más.» — respuesta publicada por el asistente y aprobada por Ana.'},
+  {d:'5 jul 2026',t:'Venus Versa · IPL axilas',tag:'sesión 2 de 6',tagCls:'',who:'Sofía · 12 min',
+   params:[['Aparato','Venus Versa · cabezal IPL'],['Nivel','2.5'],['Duración','12 min'],['Reacción','eritema leve, 15 min']],pay:'incluido en el paquete'},
+  {d:'7 jun 2026',t:'Valoración + IPL axilas',tag:'sesión 1 de 6',tagCls:'',who:'Sofía · 40 min',
+   params:[['Aparato','Venus Versa · cabezal IPL'],['Nivel','2.5'],['Duración','12 min'],['Paquete','6 sesiones · '+money(4500)]],
+   voice:{dur:'0:24',tr:'Primera vez con IPL. Piel fototipo III, sin lunares en la zona. Empezamos en 2.5 para ver tolerancia. Quiere terminar antes de diciembre.'},
+   pay:money(4500)+' · CFDI emitido'},
+  {d:'12 mar 2025',t:'Consentimiento de fotos firmado',tag:'vigente',tagCls:'sage',cls:'ev',src:'fotos',
+   text:'Autoriza fotos de seguimiento para uso interno. No autoriza publicación en redes.'},
+ ],
+ sug:[
+  {t:'Le faltan 2 sesiones para cerrar el paquete',
+   why:['La sesión 4 fue el 30 de agosto; el protocolo pide de 3 a 4 semanas.','Ventana ideal: del 18 al 24 de septiembre.','Sofía tiene libre el sábado 19 a las 10:00, su horario de siempre (9 de 17 citas).'],
+   act:'Proponer sábado 19, 10:00',mode:'Nota de voz · porque Mariana contesta más rápido al audio',
+   draft:'Hola Mariana, soy Pandora 💜 Ya toca tu sesión 5 de 6: la ventana ideal es del 18 al 24 de septiembre para que el resultado no se pierda. Sofía tiene el sábado 19 a las 10:00, tu horario de siempre. ¿Te la aparto? Recuerda suspender el retinol 5 días antes.',
+   after:'Cita propuesta · si confirma, queda agendada y se bloquea el equipo'},
+  {t:'Cumple años el 4 de octubre',
+   why:['Faltan 23 días.','El año pasado agendó un ritual facial la semana de su cumpleaños.','Es clienta de alto valor: 17 visitas, sin descuentos pedidos.'],
+   act:'Preparar detalle de cumpleaños',mode:'Nota de voz · se envía el 2 de octubre',
+   draft:'Mariana, se acerca tu cumpleaños 🌸 Queremos regalarte el ritual facial de cabina al 50% durante toda esa semana. Solo dime qué día te acomoda y te lo aparto con Ana.',
+   after:'Programado para el 2 de octubre · queda en la memoria de la clienta'},
+  {t:'Preguntó por Venus Legacy en abdomen y nunca agendó',
+   why:['Mensaje del 14 de marzo: «¿el de abdomen cuánto sale?».','Nunca se agendó la valoración; nadie le dio seguimiento.','Ya lleva 4 sesiones con buena tolerancia: es buena candidata.'],
+   act:'Invitar a valoración sin costo',mode:'Nota de voz · después de su sesión 5',
+   draft:'Por cierto, Mariana: en marzo preguntaste por Venus Legacy en abdomen y quedamos a medias. La valoración no tiene costo y se hace en 20 minutos el mismo día de tu sesión, si quieres lo dejamos listo el sábado.',
+   after:'Valoración ofrecida · sin compromiso, queda registrada la respuesta'},
+ ],
+ log:['<span class="tool">armar_ficha</span> 7 fuentes leídas · sin captura manual',
+      '<span class="tool">detectar_acciones</span> 3 propuestas para hoy',
+      '<span class="tool">alerta_protocolo</span> retinol activo · aviso 5 días antes de IPL'],
+},
+renata:{
+ nombre:'Renata Solís Ibarra',ini:'RS',edad:41,desde:'enero 2025',
+ seg:'En riesgo · paquete detenido',segCls:'riesgo',
+ tel:'+52 55 •••• 9082',mail:'renata.solis•••@outlook.com',origen:'Instagram · anuncio de septiembre',cumple:'17 de febrero',
+ tiles:[['6','visitas'],[money(14200).replace(' MXN',''),'valor de vida'],['98 días','sin venir'],['83%','asistencia']],
+ rows:[['Última visita','5 jun 2026'],['Especialista de siempre','Ana · 5 de 6 visitas'],['Reseñas','1 reseña · 5★ · hace 4 meses'],['Facturación','sin RFC guardado']],
+ buildMs:1.1,
+ prefs:[['Horario','entre semana, después de las 19:00'],['Especialista','indistinta'],['Canal','prefiere texto, no contesta audios'],['En cabina','prefiere en silencio'],['Idioma','español']],
+ prefNote:{cls:'warn',txt:'<b>Dato que nadie estaba viendo:</b> sus 3 sesiones fueron después de las 19:00, pero las citas que le ofrecieron en junio eran a las 17:00.'},
+ salud:[['Alergias','ninguna registrada'],['Medicamentos','levotiroxina · diaria'],['Embarazo / lactancia','no'],['Rutina en casa','crema hidratante, sin ácidos']],
+ saludAlert:{cls:'warn',txt:'<b>Con Venus Legacy:</b> evitar la zona del cuello por el tratamiento de tiroides. Queda marcado en la ficha y en la hoja de cabina.'},
+ consent:{ok:true,txt:'Consentimiento de fotos firmado el 8 may 2026'},
+ fotos:[['ses. 1','8 may'],['ses. 2','22 may'],['ses. 3','5 jun'],null],
+ curso:{ttl:'Venus Legacy · abdomen',done:3,total:6,meta:'Paquete de 6 pagado completo · '+money(12000),
+   win:'<b>Le quedan 3 sesiones pagadas y vencen el 31 de octubre.</b> Son '+money(6000)+' que la clienta ya pagó y no ha usado.',winCls:'bad'},
+ gastoTtl:'Gasto por mes',gasto:[['abr',0],['may',12000],['jun',0],['jul',0],['ago',0],['sep',0]],
+ gastoNote:'Pagó el paquete completo en mayo y dejó de venir en junio. Desde entonces: cero visitas y cero mensajes del salón.',
+ tl:[
+  {d:'19 jun 2026',t:'Cita 4 de 6 · no asistió',tag:'sin aviso',tagCls:'bad',cls:'bad',src:'agenda',open:true,
+   text:'Cita a las 17:00 con Ana. No llegó y no avisó. No hay ningún mensaje de seguimiento después de esta fecha: nadie volvió a escribirle.'},
+  {d:'5 jun 2026',t:'Venus Legacy · abdomen',tag:'sesión 3 de 6',tagCls:'',who:'Ana · 45 min',
+   params:[['Aparato','Venus Legacy · cabezal corporal'],['Nivel','2.0'],['Duración','45 min'],['Reacción','molestia en zona baja']],
+   voice:{dur:'0:16',tr:'Renata pidió bajar la intensidad, sintió molestia en la parte baja del abdomen. Bajamos a nivel 2. La próxima empezar en 2 y subir solo si está cómoda.'},
+   pay:'incluido en el paquete'},
+  {d:'22 may 2026',t:'Venus Legacy · abdomen',tag:'sesión 2 de 6',tagCls:'',who:'Ana · 45 min',
+   params:[['Aparato','Venus Legacy · cabezal corporal'],['Nivel','2.5'],['Duración','45 min'],['Reacción','sin reacción']],pay:'incluido en el paquete'},
+  {d:'8 may 2026',t:'Venus Legacy · abdomen',tag:'sesión 1 de 6',tagCls:'',who:'Ana · 50 min',
+   params:[['Aparato','Venus Legacy · cabezal corporal'],['Nivel','2.5'],['Duración','45 min'],['Paquete','6 sesiones · '+money(12000)]],pay:money(12000)+' · 2 pagos'},
+  {d:'2 may 2026',t:'Reseña en Google · 5★',tag:'respondida',tagCls:'gold',cls:'ev',src:'resenas',
+   text:'«Me explicaron todo con calma y sin venderme cosas que no necesito.» La relación era buena: el problema no fue el servicio.'},
+  {d:'25 abr 2026',t:'Valoración',tag:'sin costo',tagCls:'muted',who:'Ana · 25 min',
+   params:[['Aparato','sin equipo'],['Duración','25 min'],['Resultado','candidata a Legacy abdomen']],pay:money(0)},
+ ],
+ sug:[
+  {t:'Tiene 3 sesiones pagadas que vencen el 31 de octubre',
+   why:['Pagó '+money(12000)+' el 8 de mayo e hizo 3 de 6.','Quedan '+money(6000)+' de servicio ya cobrado y sin usar.','El paquete vence a los 6 meses: quedan 7 semanas.'],
+   act:'Escribir para retomar el paquete',mode:'Mensaje de texto · no contesta notas de voz',
+   draft:'Hola Renata 💜 Te escribo porque aún tienes 3 sesiones de Venus Legacy pagadas y se vencen el 31 de octubre. No queremos que las pierdas. Si te acomoda, te aparto el miércoles a las 19:30 con Ana, que es tu horario de siempre. ¿Lo dejamos?',
+   after:'Mensaje enviado · el asistente avisará de nuevo si no responde en 48 h'},
+  {t:'El horario pudo ser el problema',
+   why:['Sus 3 visitas fueron entre semana después de las 19:00.','La cita que no tomó era a las 17:00, en horario de oficina.','Miércoles 19:30 está libre las próximas 4 semanas.'],
+   act:'Ofrecer horarios después de las 19:00',mode:'Mensaje de texto · con 3 opciones concretas',
+   draft:'Renata, para que sea fácil: tengo miércoles 19:30, jueves 19:00 y viernes 19:30 en las próximas dos semanas. Contéstame con el que te acomode y yo me encargo del resto.',
+   after:'Opciones enviadas · el equipo bloquea el horario en cuanto responda'},
+  {t:'No asistió el 19 de junio y nadie le escribió',
+   why:['Falta sin aviso, sin ningún seguimiento registrado.','Su última reseña fue de 5 estrellas: la relación era buena.','Con 98 días de silencio, una llamada breve funciona mejor que un mensaje.'],
+   act:'Pasar a Ana para una llamada',mode:'Tarea en Slack · #recepcion',human:true,
+   draft:'Ana: Renata Solís lleva 98 días sin venir y tiene 3 sesiones pagadas por vencer. Faltó el 19 de junio sin aviso y nadie le dio seguimiento. Vale más una llamada corta que un mensaje. Su horario es después de las 19:00.',
+   after:'Tarea asignada a Ana · queda registrada en la ficha'},
+ ],
+ log:['<span class="tool">armar_ficha</span> 7 fuentes leídas · sin captura manual',
+      '<span class="tool">detectar_riesgo</span> 98 días sin visita + paquete detenido',
+      '<span class="tool">calcular_vencimiento</span> 3 sesiones pagadas · vencen 31 oct'],
+},
+paulina:{
+ nombre:'Paulina Vázquez Marín',ini:'PV',edad:27,desde:'hace 11 días',
+ seg:'Nueva · primeras semanas',segCls:'nueva',
+ tel:'+52 55 •••• 3164',mail:'sin correo registrado',origen:'Instagram · comentario en el post del 21 ago',cumple:'sin registrar',
+ tiles:[['2','visitas'],[money(3200).replace(' MXN',''),'valor de vida'],['5 días','frecuencia media'],['100%','asistencia']],
+ rows:[['Última visita','hace 6 días · 5 sep'],['Especialista','Sofía · 2 de 2 visitas'],['Reseñas','todavía ninguna'],['Facturación','sin RFC guardado']],
+ buildMs:0.9,
+ prefs:[['Horario','viernes por la tarde · 2 de 2 citas'],['Especialista','Sofía'],['Canal','texto rápido, responde en minutos'],['En cabina','sin registrar'],['Idioma','español']],
+ prefNote:{cls:'warn',txt:'<b>Ficha joven:</b> con dos visitas el asistente todavía sabe poco. Cada sesión que registre la especialista la hace más útil.'},
+ salud:[['Alergias','ninguna registrada'],['Medicamentos','ninguno'],['Embarazo / lactancia','no'],['Rutina en casa','limpieza y protector solar']],
+ saludAlert:{cls:'warn',txt:'<b>Piel sensible:</b> enrojeció 40 minutos con nivel 2. La próxima sesión arranca en 2 y sube solo si no hay reacción.'},
+ consent:{ok:false,txt:'Consentimiento de fotos pendiente · sin foto de partida'},
+ fotos:[null,null,null,null],
+ curso:{ttl:'Sin paquete activo',done:1,total:4,meta:'Una sesión suelta de fotofacial · '+money(3200),proposal:true,
+   win:'<b>El paquete de 4 sale en '+money(11200)+'</b> ('+money(2800)+' por sesión, '+money(400)+' menos que suelta). Preguntó por el precio antes de agendar: le importa.'},
+ gastoTtl:'Gasto por mes',gasto:[['abr',0],['may',0],['jun',0],['jul',0],['ago',0],['sep',3200]],
+ gastoNote:'Primera sesión pagada suelta. Todavía no hay historia suficiente para hablar de tendencia.',
+ tl:[
+  {d:'5 sep 2026',t:'Venus Versa · fotofacial rostro',tag:'sesión suelta',tagCls:'',who:'Sofía · 30 min',open:true,
+   params:[['Aparato','Venus Versa · cabezal IPL facial'],['Nivel','2.0'],['Duración','30 min'],['Reacción','enrojecimiento, 40 min']],
+   voice:{dur:'0:21',tr:'Paulina tiene piel sensible, enrojeció bastante con nivel 2 aunque sin dolor. Le expliqué que es normal las primeras horas. Hay que checar a las 72 horas cómo quedó.'},
+   pay:money(3200)},
+  {d:'31 ago 2026',t:'Valoración',tag:'sin costo',tagCls:'muted',who:'Sofía · 25 min',
+   params:[['Aparato','sin equipo'],['Duración','25 min'],['Resultado','manchas leves · candidata a fotofacial']],
+   voice:{dur:'0:14',tr:'Viene por manchas del verano. Pregunta mucho por precios, comparó con otro lugar. Le interesa empezar ya pero quiere ir de una en una.'},
+   pay:money(0)},
+  {d:'28 ago 2026',t:'Primer contacto',tag:'Instagram → WhatsApp',tagCls:'sage',cls:'ev',src:'wa',
+   text:'Comentó «¿precio del fotofacial?» en el post del 21 de agosto. El asistente contestó en 3 minutos por mensaje directo y la cita quedó agendada esa misma noche.'},
+ ],
+ sug:[
+  {t:'Seguimiento a 72 horas de su primera sesión',
+   why:['Fotofacial el 5 de septiembre, con enrojecimiento de 40 minutos.','El protocolo pide revisar a las 72 horas en piel sensible.','Nadie le ha escrito desde la sesión.'],
+   act:'Preguntar cómo quedó la piel',mode:'Mensaje de texto · responde en minutos',
+   draft:'Hola Paulina 💜 ¿Cómo quedó tu piel después del fotofacial? Es normal que el enrojecimiento baje el mismo día; si notaste algo distinto, cuéntame y lo revisamos con Sofía. Y no olvides el protector solar todos los días, aunque esté nublado.',
+   after:'Seguimiento enviado · la respuesta se guarda en la ficha'},
+  {t:'Falta el consentimiento de fotos y la foto de partida',
+   why:['Sin foto inicial no habrá comparación en la sesión 4.','El consentimiento se pide una sola vez y vale para todo el tratamiento.','Es el momento: acaba de empezar el tratamiento.'],
+   act:'Pedir consentimiento y foto inicial',mode:'Mensaje de texto · con liga al formato',
+   draft:'Paulina, para que puedas ver tu avance real te proponemos tomar una foto de partida en tu próxima visita. Las fotos se quedan solo en el salón, no se publican y puedes retirar el permiso cuando quieras. Aquí está el formato para autorizarlo: pandora.mx/fotos',
+   after:'Consentimiento solicitado · si acepta, se agenda la foto de partida'},
+  {t:'El paquete de 4 le conviene y le importa el precio',
+   why:['Pagó '+money(3200)+' por una sesión suelta.','El paquete de 4 sale '+money(11200)+': '+money(400)+' menos por sesión.','Preguntó por el precio antes de agendar y comparó con otro lugar.'],
+   act:'Proponer el paquete de 4',mode:'Mensaje de texto · después del seguimiento de 72 h',
+   draft:'Por cierto: si decides continuar, el paquete de 4 fotofaciales queda en $11,200 MXN en lugar de $12,800, y puedes pagarlo en dos partes. Las manchas del verano responden mejor con sesiones seguidas cada 3 semanas. Sin prisa, cuando tú quieras.',
+   after:'Propuesta enviada · sin descuento adicional, respeta la política de precios'},
+ ],
+ log:['<span class="tool">armar_ficha</span> 7 fuentes leídas · sin captura manual',
+      '<span class="tool">detectar_pendientes</span> consentimiento de fotos sin firmar',
+      '<span class="tool">protocolo_72h</span> revisión pendiente tras la primera sesión'],
+},
+};
+const ORDER=['mariana','renata','paulina'];
+const SHORT={mariana:'Mariana Ríos',renata:'Renata Solís',paulina:'Paulina Vázquez'};
+
+// ---------- estado
+let S={who:'mariana',xray:false,only:null,sugDone:{},open:null,log:[],busy:false};
+
+function logAdd(html){S.log.unshift('<b>'+nowStr()+'</b> '+html);renderLog();}
+function renderLog(){$('log').innerHTML=S.log.map(l=>'<li>'+l+'</li>').join('')||'<li class="empty">Sin actividad todavía.</li>';}
+
+// ---------- render de la ficha
+function ring(done,total){
+  const r=26,c=2*Math.PI*r,p=Math.max(0,Math.min(1,done/total));
+  return '<svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="'+done+' de '+total+' sesiones">'
+   +'<circle cx="32" cy="32" r="'+r+'" fill="none" stroke="#F5E6EE" stroke-width="7"/>'
+   +'<circle cx="32" cy="32" r="'+r+'" fill="none" stroke="#C2559A" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 32 32)"/>'
+   +'<text x="32" y="37" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="#3B1531">'+done+'/'+total+'</text></svg>';
+}
+const WAVE=[4,9,13,7,15,11,6,14,9,4,12,16,8,5,11,13,6,10,14,7,4,9,12,6];
+function wave(){return '<span class="wave" aria-hidden="true">'+WAVE.map(h=>'<i style="height:'+h+'px"></i>').join('')+'</span>';}
+
+function renderId(c){
+  $('idcard').innerHTML=
+   '<div class="idhead"><div class="av">'+esc(c.ini)+'</div><div><div class="nm">'+dv('wa',esc(c.nombre))+'</div>'
+   +'<div class="mt">'+esc(c.edad)+' años · clienta desde '+esc(c.desde)+'</div>'
+   +'<div style="margin-top:6px"><span class="seg '+c.segCls+'">'+esc(c.seg)+'</span></div></div></div>'
+   +'<div class="tiles">'+c.tiles.map((t,i)=>'<div class="tile">'+dv(i===1?'pagos':'agenda','<b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span>')+'</div>').join('')+'</div>'
+   +'<div class="idrows">'
+   +'<div><span>Teléfono</span><span>'+dv('wa',esc(c.tel))+'</span></div>'
+   +'<div><span>Correo</span><span>'+dv('wa',esc(c.mail))+'</span></div>'
+   +'<div><span>Cómo llegó</span><span>'+dv('wa',esc(c.origen))+'</span></div>'
+   +'<div><span>Cumpleaños</span><span>'+dv('wa',esc(c.cumple))+'</span></div>'
+   +c.rows.map(r=>'<div><span>'+esc(r[0])+'</span><span>'+dv(r[0].indexOf('Reseñas')===0?'resenas':r[0].indexOf('Facturación')===0?'pagos':'agenda',esc(r[1]))+'</span></div>').join('')
+   +'</div>';
+}
+function renderPrefs(c){
+  $('prefs').innerHTML='<h3>Cómo le gusta <small>aprendido solo</small></h3>'
+   +'<div class="kv">'+c.prefs.map(p=>'<div class="r"><span class="k">'+esc(p[0])+'</span><span class="v">'+dv(p[0]==='Horario'||p[0]==='Especialista'?'agenda':'wa',esc(p[1]))+'</span></div>').join('')+'</div>'
+   +'<div class="alert '+c.prefNote.cls+'">'+c.prefNote.txt+'</div>';
+}
+function renderSalud(c){
+  $('salud').innerHTML='<h3>Salud y cuidados <small>sin olvidos</small></h3>'
+   +'<div class="kv">'+c.salud.map(p=>'<div class="r"><span class="k">'+esc(p[0])+'</span><span class="v">'+dv('wa',esc(p[1]))+'</span></div>').join('')+'</div>'
+   +'<div class="alert '+(c.saludAlert.cls||'')+'">'+c.saludAlert.txt+'</div>';
+}
+function renderFotos(c){
+  const tiles=c.fotos.map(f=>f?'<div class="foto"><span>'+esc(f[0])+'<br>'+esc(f[1])+'</span></div>':'<div class="foto empty"><span>sin<br>foto</span></div>').join('');
+  $('fotos').innerHTML='<h3>Fotos de seguimiento <small>'+(c.consent.ok?'con permiso':'sin permiso')+'</small></h3>'
+   +dvb('fotos','<div class="fotos">'+tiles+'</div>')
+   +'<div class="alert '+(c.consent.ok?'ok':'warn')+'">'+esc(c.consent.txt)+(c.consent.ok?'. Las fotos no salen del salón y no se publican.':'. Sin foto de partida no habrá comparación al terminar.')+'</div>'
+   +'<p class="note">Más adelante, estas fotos —solo las autorizadas— son las que entrenan el modelo propio del salón.</p>';
+}
+function renderCurso(c){
+  const k=c.curso;
+  $('curso').innerHTML='<h3>'+(k.proposal?'Tratamiento':'Paquete en curso')+' <small>'+(k.proposal?'sin paquete':'sesión '+k.done+' de '+k.total)+'</small></h3>'
+   +'<div class="curso">'+dv('aparato',ring(k.done,k.total))+'<div class="txt"><div class="ttl">'+esc(k.ttl)+'</div><div class="meta">'+dv('pagos',esc(k.meta))+'</div></div></div>'
+   +'<div class="win" style="'+(k.winCls==='bad'?'background:#FDF3F2':'')+'">'+k.win+'</div>';
+}
+function renderGasto(c){
+  const max=Math.max.apply(null,c.gasto.map(g=>g[1]))||1;
+  $('gasto').innerHTML='<h3>'+esc(c.gastoTtl)+' <small>últimos 6 meses</small></h3>'
+   +dvb('pagos','<div class="bars">'+c.gasto.map(g=>'<div class="brow"><span>'+esc(g[0])+'</span><span class="btrack"><i class="'+(g[1]?'':'zero')+'" style="width:'+(g[1]?Math.max(2,g[1]/max*100):1.5)+'%" title="'+esc(g[0])+': '+money(g[1])+'"></i></span><span class="val">'+(g[1]?money(g[1]).replace(' MXN',''):'—')+'</span></div>').join('')
+   +'<div class="axis"><span>0</span><span>'+money(max).replace(' MXN','')+'</span></div></div>')
+   +'<p class="note">'+esc(c.gastoNote)+'</p>';
+}
+function renderTimeline(c){
+  $('timeline').innerHTML=c.tl.map(e=>{
+    const head='<summary><span class="d">'+esc(e.d)+'</span><span class="t">'+esc(e.t)+'</span>'+(e.tag?'<span class="tag '+(e.tagCls||'')+'">'+esc(e.tag)+'</span>':'')+(e.who?'<span class="d" style="width:auto">'+esc(e.who)+'</span>':'')+'</summary>';
+    let det='';
+    if(e.params){det+='<div class="params">'+e.params.map(p=>'<div>'+dv(p[0]==='Nivel'||p[0]==='Aparato'||p[0]==='Duración'||p[0]==='Reacción'?'aparato':'pagos','<span class="pk">'+esc(p[0])+'</span><span class="pv">'+esc(p[1])+'</span>')+'</div>').join('')+'</div>';}
+    if(e.voice){det+=dvb('notas','<div class="voice">🎤'+wave()+'<span class="dur">'+esc(e.voice.dur)+'</span></div><p class="tr">«'+esc(e.voice.tr)+'»</p>');}
+    if(e.text){det+=dvb(e.src||'agenda','<p style="margin:0">'+esc(e.text)+'</p>');}
+    if(e.pay){det+='<p class="note">'+dv('pagos',esc(e.pay))+'</p>';}
+    return '<details class="'+(e.cls||'')+'"'+(e.open?' open':'')+'>'+head+'<div class="det">'+det+'</div></details>';
+  }).join('');
+}
+function renderSug(c){
+  const box=$('sugPanel');
+  box.innerHTML='<h3>Qué hacer hoy <small>'+c.sug.length+' propuestas</small></h3>';
+  c.sug.forEach((s,i)=>{
+    const done=S.sugDone[S.who+':'+i];
+    const d=document.createElement('div');
+    d.className='sug'+(done?' done':'');
+    d.innerHTML='<div class="st">'+esc(s.t)+'</div><ul class="why">'+s.why.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul>'
+      +(done?'<div class="done-note">✓ '+esc(done)+'</div>':'');
+    if(!done){
+      const b=document.createElement('div');b.className='btns';
+      const go=document.createElement('button');go.type='button';go.className='btn main';go.textContent=s.human?s.act:'Preparar: '+s.act;
+      go.addEventListener('click',()=>openDraft(i));
+      const no=document.createElement('button');no.type='button';no.className='btn';no.textContent='Ahora no';
+      no.addEventListener('click',()=>{S.sugDone[S.who+':'+i]='Descartada por el equipo · el asistente no insiste';logAdd('<span class="hum">equipo</span> descartó: '+esc(s.t));renderSug(CLIENTS[S.who]);applyOnly();});
+      b.appendChild(go);b.appendChild(no);d.appendChild(b);
+    }
+    box.appendChild(d);
+  });
+}
+function openDraft(i){
+  const c=CLIENTS[S.who],s=c.sug[i];S.open=i;
+  const p=$('draftPanel');p.hidden=false;
+  p.innerHTML='<h3>'+(s.human?'Tarea para el equipo':'Mensaje propuesto')+' <small>revisa antes de enviar</small></h3>'
+    +'<div class="head"><span>'+(s.human?'Slack · #recepcion':'WhatsApp · '+esc(SHORT[S.who]))+'</span><span>borrador del asistente</span></div>';
+  const ta=document.createElement('textarea');ta.value=s.draft;ta.setAttribute('aria-label','Mensaje propuesto');p.appendChild(ta);
+  const mode=document.createElement('p');mode.className='mode';mode.textContent=s.mode;p.appendChild(mode);
+  const b=document.createElement('div');b.className='btns';
+  const send=document.createElement('button');send.type='button';send.className='btn ok';send.textContent=s.human?'Asignar a Ana':'Enviar por WhatsApp';
+  send.addEventListener('click',()=>{
+    S.sugDone[S.who+':'+i]=s.after;
+    logAdd((s.human?'<span class="hum">asignado</span> ':'<span class="tool">enviar_mensaje</span> ')+esc(s.t.toLowerCase())+' · '+(s.human?'Ana':'WhatsApp'));
+    p.hidden=true;S.open=null;renderSug(CLIENTS[S.who]);applyOnly();
+  });
+  const edit=document.createElement('button');edit.type='button';edit.className='btn';edit.textContent='Cerrar sin enviar';
+  edit.addEventListener('click',()=>{p.hidden=true;S.open=null;});
+  b.appendChild(send);b.appendChild(edit);p.appendChild(b);
+  logAdd('<span class="tool">redactar</span> borrador listo · '+esc(s.mode.split(' · ')[0].toLowerCase()));
+  if(!FAST)p.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ---------- fuentes: pills, rayos X
+function countSrc(k){return document.querySelectorAll('.dv[data-src="'+k+'"]').length;}
+function renderPills(lit){
+  $('pills').innerHTML=SRCK.map((k,i)=>'<button type="button" class="pill'+(i<lit?' on':'')+(S.only===k?' sel':'')+'" data-k="'+k+'">'
+    +'<span class="dot"></span><span><span class="nm">'+esc(SRC[k].nm)+'</span><br><span class="ct">'+(i<lit?'<b>'+countSrc(k)+'</b> datos · ':'leyendo… ')+esc(SRC[k].what)+'</span></span></button>').join('');
+  // color por fuente (mismo mapa que las marcas .dv)
+  const COL={wa:'#2F7C74',agenda:'#3B1531',aparato:'#3A8FD9',pagos:'#8A6B1F',fotos:'#C2559A',resenas:'#B26A1B',notas:'#6A5AA8'};
+  Array.prototype.forEach.call($('pills').children,el=>{el.style.setProperty('--sc',COL[el.dataset.k]);
+    el.addEventListener('click',()=>{S.only=S.only===el.dataset.k?null:el.dataset.k;if(!S.xray)setXray(true);renderPills(SRCK.length);applyOnly();});});
+}
+function applyOnly(){
+  const only=S.only;
+  Array.prototype.forEach.call(document.querySelectorAll('.dv'),el=>{el.classList.toggle('hl',!only||el.dataset.src===only);});
+}
+function setXray(on){
+  S.xray=on;document.body.classList.toggle('xray',on);
+  $('btnXray').classList.toggle('on',on);
+  $('btnXray').textContent=on?'Rayos X encendidos':'Rayos X de datos';
+  if(!on)S.only=null;
+  renderPills(SRCK.length);applyOnly();
+}
+
+// ---------- carga de una ficha
+async function load(who,dictated){
+  if(S.busy)return;S.busy=true;
+  S.who=who;S.only=null;S.open=null;$('draftPanel').hidden=true;
+  const c=CLIENTS[who];
+  $('q').value=dictated?c.nombre:SHORT[who];
+  renderWho();
+  $('buildTime').textContent='armando ficha…';
+  $('pills').innerHTML='';renderPills(0);
+  renderId(c);renderPrefs(c);renderSalud(c);renderFotos(c);renderCurso(c);renderGasto(c);renderTimeline(c);renderSug(c);
+  for(let i=1;i<=SRCK.length;i++){renderPills(i);await wait(160);}
+  const total=document.querySelectorAll('.dv').length;
+  $('buildTime').textContent='ficha armada en '+c.buildMs.toFixed(1)+' s · 7 fuentes · '+total+' datos';
+  S.log=[];c.log.forEach(l=>S.log.unshift('<b>'+nowStr()+'</b> '+l));renderLog();
+  applyOnly();
+  S.busy=false;
+}
+function renderWho(){
+  $('whoChips').innerHTML='';
+  ORDER.forEach(k=>{const b=document.createElement('button');b.type='button';b.className=k===S.who?'on':'';b.textContent=SHORT[k];
+    b.addEventListener('click',()=>load(k));$('whoChips').appendChild(b);});
+}
+async function dictate(){
+  if(S.busy)return;
+  const next=ORDER[(ORDER.indexOf(S.who)+1)%ORDER.length];
+  const name=CLIENTS[next].nombre,mic=$('btnMic'),q=$('q');
+  mic.classList.add('rec');mic.textContent='🎙 Escuchando…';q.value='';
+  for(let i=1;i<=name.length;i++){q.value=name.slice(0,i);await wait(28);}
+  mic.classList.remove('rec');mic.textContent='🎙 Dictar';
+  await wait(220);
+  logAdd('<span class="tool">buscar_clienta</span> nombre dictado · 1 coincidencia');
+  await load(next,true);
+}
+
+// ---------- arranque
+$('btnXray').addEventListener('click',()=>setXray(!S.xray));
+$('btnMic').addEventListener('click',dictate);
+$('btnReset').addEventListener('click',()=>{S={who:'mariana',xray:false,only:null,sugDone:{},open:null,log:[],busy:false};document.body.classList.remove('xray');$('btnXray').classList.remove('on');$('btnXray').textContent='Rayos X de datos';load('mariana');});
+$('q').addEventListener('input',()=>{const v=$('q').value.toLowerCase().trim();if(!v)return;const hit=ORDER.find(k=>CLIENTS[k].nombre.toLowerCase().indexOf(v)===0||SHORT[k].toLowerCase().indexOf(v)===0);if(hit&&hit!==S.who)load(hit);});
+window.addEventListener('error',e=>{$('selftest').textContent+=' JSERROR:'+e.message;});
+const boot=load('mariana');
+
+if(FAST){(async()=>{try{
+  await boot;
+  const t0=document.querySelectorAll('.dv').length;
+  setXray(true);const hl0=document.querySelectorAll('.dv.hl').length;
+  S.only='aparato';applyOnly();const hl1=document.querySelectorAll('.dv.hl').length;
+  S.only=null;applyOnly();
+  openDraft(0);const ta=$('draftPanel').querySelector('textarea');const sendBtn=$('draftPanel').querySelectorAll('button')[0];sendBtn.click();
+  const doneCount=Object.keys(S.sugDone).length;
+  await load('renata');const t1=document.querySelectorAll('.dv').length;const sug1=CLIENTS.renata.sug.length;
+  openDraft(2);const human=$('draftPanel').querySelector('button').textContent;$('draftPanel').querySelectorAll('button')[1].click();
+  await load('paulina');const t2=document.querySelectorAll('.dv').length;
+  await dictate();
+  $('selftest').textContent+=' OK dv='+t0+'/'+t1+'/'+t2+' hlAll='+hl0+' hlAparato='+hl1+' draftLen='+(ta?ta.value.length:0)+' done='+doneCount+' human='+human+' who='+S.who+' pills='+document.querySelectorAll('.pill.on').length+' tl='+document.querySelectorAll('#timeline details').length+' sug='+sug1+' log='+S.log.length+' build='+$('buildTime').textContent;
+}catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}})();}
+})();
+</script>
+</body></html>

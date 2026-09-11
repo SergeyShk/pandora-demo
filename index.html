@@ -45,6 +45,16 @@ h1 em{font-style:italic;color:var(--orchid)}
 .k{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:700;margin:0;line-height:1.05}
 p{margin:0}
+.art.e{background:var(--plum);display:flex;align-items:center;justify-content:center}
+.art.e .fi{background:#fff;border-radius:10px;width:80%;padding:11px 13px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.art.e .fh{display:flex;gap:9px;align-items:center;margin-bottom:7px}
+.art.e .fa{width:30px;height:30px;border-radius:50%;flex:none;background:linear-gradient(150deg,#F3D9E6,#D9A9C7);color:var(--plum);font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.art.e .fn{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;font-weight:700;color:var(--plum);line-height:1}
+.art.e .fs{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--muted);margin-top:2px}
+.art.e .fr{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--ink);border-top:1px dashed var(--line);padding-top:4px;margin-top:4px}
+.art.e .fr b{font-weight:600;color:var(--plum)}
+.art.e .dots{display:flex;gap:4px;margin-top:8px}
+.art.e .dots i{width:8px;height:8px;border-radius:50%;display:block}
 .body p{font-size:14.5px;color:var(--ink)}
 .steps{font-size:13px;color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
 .cta{display:inline-block;margin-top:8px;font-weight:600;color:var(--orchid)}
@@ -56,7 +66,7 @@ p{margin:0}
 <div class="wrap">
   <p class="eyebrow">Pandora Beauty Lab · prototipos</p>
   <h1>Así se siente <em>Pandora AI-first</em></h1>
-  <p class="lede">Demos guiadas para tocar la idea antes de construirla: cómo atiende la recepcionista virtual, cómo sale un post desde la investigación hasta los resultados y cómo responde la analista a las preguntas del negocio y cómo acompaña la compañera de autocuidado entre visitas. Todo con datos ficticios; nada de lo que escribas se envía a ningún lado.</p>
+  <p class="lede">Demos guiadas para tocar la idea antes de construirla: cómo atiende la recepcionista virtual, cómo sale un post desde la investigación hasta los resultados, cómo responde la analista a las preguntas del negocio, cómo acompaña la compañera de autocuidado entre visitas y qué ve la especialista cuando abre la ficha de una clienta. Todo con datos ficticios; nada de lo que escribas se envía a ningún lado.</p>
 
   <div class="cards">
     <a class="card" href="recepcion/">
@@ -74,6 +84,16 @@ p{margin:0}
     <a class="card" href="autocuidado/">
       <div class="art d"><div class="pl"><b>Plan de autocuidado · Mariana</b><span>Venus Legacy · sesión 1 de 6 — jue 18:00</span><span>En casa: hidratación por la noche · diario</span><span>Foto de progreso · solo con permiso</span><em>✓ revisado por Ana</em></div></div>
       <div class="body"><span class="k">Demo 4 · autocuidado</span><h2>Tu plan de autocuidado</h2><p>Una conversación en lugar de un formulario; un plan que la especialista revisa antes de enviarlo; una compañera que acompaña por WhatsApp durante cuatro semanas; y un resumen del mes con la propuesta de membresía.</p><div class="steps">Cuatro respuestas · aprobación en Slack · semanas 1 a 4 · resumen del mes · 6 minutos</div><span class="cta">Abrir demo →</span></div>
+    </a>
+    <a class="card" href="ficha/">
+      <div class="art e"><div class="fi">
+        <div class="fh"><div class="fa">MR</div><div><div class="fn">Mariana Ríos</div><div class="fs">17 visitas · fiel · alto valor</div></div></div>
+        <div class="fr"><span>Venus Versa · IPL axilas</span><span><b>4 de 6</b></span></div>
+        <div class="fr"><span>Prefiere</span><span>sábados 10:00 · Sofía</span></div>
+        <div class="fr"><span>Antes de IPL</span><span>suspender retinol</span></div>
+        <div class="dots"><i style="background:#2F7C74"></i><i style="background:#3B1531"></i><i style="background:#3A8FD9"></i><i style="background:#8A6B1F"></i><i style="background:#C2559A"></i><i style="background:#B26A1B"></i><i style="background:#6A5AA8"></i></div>
+      </div></div>
+      <div class="body"><span class="k">Demo 5 · ficha de clienta</span><h2>La ficha que se arma sola</h2><p>La especialista dicta un nombre y aparece todo lo que el salón sabe de esa clienta: cada visita con los parámetros del aparato, lo que prefiere, lo que pagó, sus fotos protegidas y tres propuestas de qué hacer hoy. Nadie captura nada a mano.</p><div class="steps">Tres clientas · rayos X: de dónde salió cada dato · propuestas para hoy · 4 minutos</div><span class="cta">Abrir demo →</span></div>
     </a>
   </div>
 
