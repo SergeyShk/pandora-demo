@@ -1,0 +1,458 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"></head><body><title>El mapa de tus clientas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+.back{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12px;color:#C2559A;text-decoration:none;margin-left:10px;letter-spacing:0}
+.back:hover{text-decoration:underline}
+:root{--plum:#3B1531;--plum-2:#4E1F42;--orchid:#C2559A;--orchid-soft:#E7B7D3;--blush:#F5E6EE;--cream:#FBF7F8;--ink:#24191F;--muted:#7A6A74;--line:#E6D7DF;--gold:#C8A15B;--white:#FFFFFF;--sage:#2F7C74;--warn:#B26A1B;--bad:#B4322F;--blue:#3A8FD9;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+header{padding:16px 22px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;font-weight:600;color:var(--muted);margin:0 0 2px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;line-height:1;margin:0}
+h1 em{font-style:italic;color:var(--orchid)}
+.sub{font-size:13px;color:var(--muted);margin:4px 0 0;max-width:86ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{font:inherit;font-size:12.5px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.ctl button.primary{background:var(--plum);color:#fff;border-color:var(--plum)}
+button:focus-visible{outline:2px solid var(--orchid);outline-offset:2px}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:11px 22px;border-bottom:1px solid var(--line);background:var(--blush)}
+.grp{display:flex;align-items:center;gap:6px}
+.grp>span.lb{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.grp button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.grp button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.grp button.tog.on{background:var(--orchid);border-color:var(--orchid)}
+
+.banner{margin:14px 22px 0;padding:10px 14px;border:1px solid var(--gold);background:#FFF8E8;border-radius:10px;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(440px,1fr) minmax(420px,.95fr);gap:18px;padding:18px 22px 10px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.panel h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:700;margin:0 0 9px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400;flex:none}
+
+.mapwrap{position:relative}
+.mapwrap svg{display:block;width:100%;height:auto;background:var(--cream);border-radius:10px;border:1px solid var(--line)}
+.av{fill:none;stroke:#DCCBD5;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.av.big{stroke:#CDB8C5;stroke-width:3.2}
+.park{fill:#E4EFE7;stroke:#CFE0D3;stroke-width:1}
+.avlbl{font-family:"IBM Plex Mono",monospace;font-size:8.5px;fill:#A89099;letter-spacing:.04em}
+.ring{fill:none;stroke:var(--orchid);stroke-width:1;stroke-dasharray:4 4;opacity:.5}
+.ringlbl{font-family:"IBM Plex Mono",monospace;font-size:9px;fill:var(--orchid);opacity:.85}
+.bub{stroke:#fff;stroke-width:1.2;cursor:pointer;transition:opacity .2s ease}
+.bub.dim{opacity:.28}
+.bub.sel{stroke:var(--plum);stroke-width:2.4}
+.ads{fill:none;stroke:var(--blue);stroke-width:1.4;stroke-dasharray:3 3}
+.lbl{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:10px;fill:var(--ink);paint-order:stroke;stroke:#FBF7F8;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.lbl.far{fill:var(--muted)}
+.salon{fill:var(--plum);stroke:#fff;stroke-width:2}
+.salonlbl{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:11px;font-weight:600;fill:var(--plum);paint-order:stroke;stroke:#FBF7F8;stroke-width:3.5px;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:var(--plum);color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.35;box-shadow:0 8px 20px rgba(59,21,49,.25);max-width:230px;z-index:5}
+.tip b{font-weight:600}
+.tip .m{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--orchid-soft);display:block;margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:9px;font-size:11.5px;color:var(--muted)}
+.legend .sc{display:flex;align-items:center;gap:5px}
+.legend .sc i{display:block;border-radius:50%;background:var(--orchid-soft);border:1px solid #fff;outline:1px solid var(--line)}
+.legend .ramp{display:flex;align-items:center;gap:0}
+.legend .ramp i{display:block;width:26px;height:11px}
+.legend .ramp i:first-child{border-radius:3px 0 0 3px}
+.legend .ramp i:last-child{border-radius:0 3px 3px 0}
+.legend .rl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;margin:0 5px}
+
+.ins{display:flex;flex-direction:column;gap:8px}
+.ins div{border-left:3px solid var(--orchid);background:var(--cream);border-radius:7px;padding:8px 11px;font-size:13px}
+.ins div.warn{border-left-color:var(--warn)}
+.ins div.sage{border-left-color:var(--sage)}
+.ins b{font-weight:600}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;cursor:pointer;white-space:nowrap}
+th.on{color:var(--orchid)}
+td.num{font-family:"IBM Plex Mono",monospace;text-align:right;white-space:nowrap}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--blush)}
+tr.row.sel td{background:var(--blush);font-weight:600}
+.tw{max-height:330px;overflow:auto}
+.trk{position:relative;height:9px;background:var(--blush);border-radius:3px;min-width:70px}
+.trk i{position:absolute;left:0;top:0;bottom:0;background:var(--orchid);border-radius:3px}
+
+.det .nm{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:700;line-height:1.05}
+.det .ds{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);margin:2px 0 9px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px}
+.kv div{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.kv .k{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block}
+.kv .v{font-size:13.5px;font-weight:500}
+.mix{display:flex;height:13px;border-radius:4px;overflow:hidden;margin-top:9px}
+.mix i{display:block;height:100%}
+.mixl{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted);margin-top:5px}
+.mixl span{display:flex;align-items:center;gap:4px}
+.mixl b{width:9px;height:9px;border-radius:2px;display:block}
+
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.site{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--cream);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.site.on{border-color:var(--plum);background:var(--white);box-shadow:0 8px 22px rgba(59,21,49,.09)}
+.site .sn{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:700;line-height:1.05}
+.site .sr{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);margin-bottom:6px}
+.site .sv{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-top:1px dashed var(--line);padding-top:4px;margin-top:4px}
+.site .sv b{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.verdict{margin-top:11px;border-radius:9px;padding:9px 12px;font-size:13px;background:var(--blush)}
+.verdict.bad{background:#FDF3F2;border-left:3px solid var(--bad)}
+.verdict.ok{background:#EEF6F4;border-left:3px solid var(--sage)}
+.verdict.warn{background:#FFF8E8;border-left:3px solid var(--warn)}
+.verdict b{font-weight:600}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.foot{margin:16px 22px 34px;font-size:12.5px;color:var(--muted);max-width:92ch}
+#selftest{display:none}
+@media (max-width:1080px){.grid{grid-template-columns:1fr}}
+</style>
+
+<header>
+  <div>
+    <p class="brand">Pandora Beauty Lab · prototipo <a class="back" href="../">← todas las demos</a></p>
+    <h1>El mapa de <em>tus clientas</em></h1>
+    <p class="sub">Dónde vive cada clienta, cuánto deja al año, cada cuánto vuelve y por dónde llegó. Nadie captura direcciones a mano: la colonia sale del cuestionario de la primera visita y de los datos de facturación. Salón en Nápoles; los anillos marcan 3, 6 y 10 km a la redonda.</p>
+  </div>
+  <div class="ctl"><button type="button" id="btnReset" class="primary">Reiniciar demo</button></div>
+</header>
+
+<div class="bar">
+  <div class="grp"><span class="lb">Color</span><span id="metrics"></span></div>
+  <div class="grp"><span class="lb">Encuadre</span><span id="views"></span></div>
+  <div class="grp"><span class="lb">Llegaron por</span><span id="origins"></span></div>
+  <div class="grp"><button type="button" class="tog" id="btnRings">Anillos</button><button type="button" class="tog" id="btnAds">Publicidad actual</button></div>
+</div>
+
+<div class="banner"><b>Cómo ver la demo.</b> Cambia el color del mapa por métrica, filtra por cómo llegaron y haz clic en una colonia —en el mapa o en la tabla— para ver su detalle. Abajo, la pregunta grande: dónde convendría abrir el segundo salón.</div>
+
+<div class="grid">
+  <section class="col">
+    <div class="panel">
+      <h3>Ciudad de México <small id="mapNote">22 colonias</small></h3>
+      <div class="mapwrap" id="mapwrap"><div id="map"></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+  <section class="col">
+    <div class="panel"><h3>Lo que salta a la vista <small>calculado del mapa</small></h3><div class="ins" id="ins"></div></div>
+    <div class="panel"><h3>Colonias <small id="tblNote">ordenadas por clientas</small></h3><div class="tw"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></div>
+    <div class="panel det" id="det"></div>
+  </section>
+</div>
+
+<div style="padding:0 22px">
+  <div class="panel">
+    <h3>¿Dónde abrir el segundo salón? <small>elige un candidato</small></h3>
+    <div class="sites" id="sites"></div>
+    <div id="verdict"></div>
+    <p class="note">Cada candidato se calcula con las clientas que ya tienes: cuántas quedarían a menos de 3 km del nuevo local, cuántos ingresos representan y cuántas de ellas ya viven cerca de Nápoles (eso es canibalización, no crecimiento). Las rentas son estimaciones de mercado para un local de 70 m².</p>
+  </div>
+</div>
+
+<p class="foot">Maqueta con datos ficticios: 464 clientas repartidas en 22 colonias reales de la Ciudad de México, con ingresos, frecuencia y origen inventados para la demostración. El mapa es un esquema —avenidas y referencias dibujadas a escala de distancias— no un mapa cartográfico. En la versión real, estos mismos números salen de la base del salón y se actualizan solos.</p>
+<div id="selftest"></div>
+
+<script>
+(function(){
+const FAST=location.search.indexOf('autotest=1')>=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'$'+Math.round(n).toLocaleString('es-MX');
+const moneyK=n=>n>=1000000?'$'+(n/1000000).toFixed(2)+' M':'$'+Math.round(n/1000)+' k';
+const pct=n=>n.toFixed(0)+'%';
+
+// ---------- geografía
+const SALON={nm:'Pandora · Nápoles',lat:19.3930,lon:-99.1760};
+const KM_LAT=110.57,KM_LON=105.0;
+const km=(a,b)=>{const dx=(a.lon-b.lon)*KM_LON,dy=(a.lat-b.lat)*KM_LAT;return Math.sqrt(dx*dx+dy*dy);};
+
+const COLS=[
+{nm:'Nápoles',lat:19.3955,lon:-99.1735,cl:64,ing:246000,ses:312,freq:38,sab:22,can:7,top:'Ritual facial',mix:{maps:52,rec:33,ig:15}},
+{nm:'Del Valle Centro',lat:19.3830,lon:-99.1665,cl:58,ing:228000,ses:268,freq:41,sab:26,can:8,top:'Venus Versa · IPL axilas',mix:{maps:30,rec:52,ig:18}},
+{nm:'Del Valle Norte',lat:19.3900,lon:-99.1690,cl:34,ing:131000,ses:150,freq:44,sab:24,can:7,top:'Venus Versa · IPL axilas',mix:{maps:28,rec:55,ig:17}},
+{nm:'Narvarte Poniente',lat:19.3925,lon:-99.1560,cl:41,ing:142000,ses:183,freq:47,sab:29,can:11,top:'Ritual facial',mix:{maps:48,rec:30,ig:22}},
+{nm:'Ampliación Nápoles',lat:19.3880,lon:-99.1810,cl:22,ing:79000,ses:96,freq:45,sab:20,can:6,top:'Ritual facial',mix:{maps:55,rec:30,ig:15}},
+{nm:'Nochebuena',lat:19.3855,lon:-99.1835,cl:19,ing:61000,ses:80,freq:52,sab:25,can:9,top:'Venus Versa · IPL axilas',mix:{maps:50,rec:32,ig:18}},
+{nm:'Extremadura Insurgentes',lat:19.3800,lon:-99.1790,cl:17,ing:58000,ses:71,freq:50,sab:28,can:8,top:'Venus Versa · IPL axilas',mix:{maps:42,rec:38,ig:20}},
+{nm:'Insurgentes Mixcoac',lat:19.3760,lon:-99.1855,cl:26,ing:96000,ses:112,freq:49,sab:31,can:10,top:'Venus Legacy',mix:{maps:45,rec:30,ig:25}},
+{nm:'Portales',lat:19.3665,lon:-99.1490,cl:24,ing:74000,ses:98,freq:55,sab:34,can:13,top:'Ritual facial',mix:{maps:52,rec:28,ig:20}},
+{nm:'Roma Sur',lat:19.4030,lon:-99.1640,cl:21,ing:96000,ses:84,freq:58,sab:38,can:12,top:'Venus Legacy',mix:{ig:52,maps:26,rec:22}},
+{nm:'Roma Norte',lat:19.4155,lon:-99.1650,cl:18,ing:88000,ses:66,freq:62,sab:44,can:14,top:'Venus Legacy',mix:{ig:58,maps:20,rec:22}},
+{nm:'Condesa',lat:19.4110,lon:-99.1760,cl:16,ing:79000,ses:58,freq:64,sab:47,can:15,top:'Venus Legacy',mix:{ig:60,maps:18,rec:22}},
+{nm:'Escandón',lat:19.4040,lon:-99.1870,cl:14,ing:52000,ses:56,freq:60,sab:40,can:12,top:'Venus Versa · IPL axilas',mix:{ig:48,maps:30,rec:22}},
+{nm:'San José Insurgentes',lat:19.3660,lon:-99.1875,cl:17,ing:82000,ses:62,freq:57,sab:41,can:9,top:'Venus Legacy',mix:{rec:46,ig:34,maps:20}},
+{nm:'Álamos',lat:19.3895,lon:-99.1445,cl:12,ing:38000,ses:44,freq:63,sab:36,can:16,top:'Ritual facial',mix:{maps:50,rec:26,ig:24}},
+{nm:'Coyoacán Centro',lat:19.3500,lon:-99.1620,cl:15,ing:71000,ses:54,freq:66,sab:52,can:13,top:'Venus Legacy',mix:{ig:50,rec:32,maps:18}},
+{nm:'Polanco',lat:19.4330,lon:-99.1900,cl:11,ing:92000,ses:38,freq:74,sab:63,can:11,top:'Venus Legacy · paquete',mix:{ig:62,rec:28,maps:10}},
+{nm:'Santa Fe',lat:19.3660,lon:-99.2600,cl:9,ing:84000,ses:30,freq:82,sab:71,can:18,top:'Bliss + Legacy',mix:{ig:66,rec:24,maps:10}},
+{nm:'Interlomas',lat:19.3930,lon:-99.2800,cl:6,ing:58000,ses:20,freq:88,sab:75,can:16,top:'Bliss corporal',mix:{rec:50,ig:40,maps:10}},
+{nm:'Ciudad Satélite',lat:19.5100,lon:-99.2350,cl:7,ing:49000,ses:24,freq:90,sab:79,can:21,top:'Venus Legacy',mix:{ig:64,rec:26,maps:10}},
+{nm:'Lindavista',lat:19.4900,lon:-99.1300,cl:5,ing:28000,ses:18,freq:95,sab:68,can:22,top:'Venus Versa · IPL axilas',mix:{ig:58,maps:26,rec:16}},
+{nm:'San Jerónimo',lat:19.3170,lon:-99.1860,cl:8,ing:61000,ses:26,freq:80,sab:66,can:12,top:'Venus Legacy',mix:{rec:52,ig:38,maps:10}},
+];
+COLS.forEach(c=>{c.d=km(SALON,c);c.tick=c.ing/c.cl;});
+
+const AVENUES=[
+ {nm:'Insurgentes',big:true,p:[[19.3100,-99.1855],[19.3600,-99.1800],[19.3930,-99.1745],[19.4180,-99.1665],[19.4330,-99.1580],[19.4600,-99.1520]]},
+ {nm:'Viaducto',big:true,p:[[19.4020,-99.2000],[19.4010,-99.1800],[19.3995,-99.1600],[19.3985,-99.1350],[19.3980,-99.1080]]},
+ {nm:'Periférico',big:true,p:[[19.3100,-99.2000],[19.3500,-99.2080],[19.3900,-99.2180],[19.4300,-99.2380],[19.4800,-99.2450],[19.5250,-99.2430]]},
+ {nm:'Reforma',p:[[19.4350,-99.1400],[19.4280,-99.1620],[19.4230,-99.1820],[19.4130,-99.2080],[19.4000,-99.2300]]},
+ {nm:'Calz. de Tlalpan',p:[[19.4250,-99.1370],[19.3900,-99.1400],[19.3500,-99.1450],[19.3100,-99.1550]]},
+ {nm:'Río Churubusco',p:[[19.3600,-99.2010],[19.3560,-99.1700],[19.3530,-99.1400],[19.3620,-99.1120]]},
+];
+const PARK=[[19.4200,-99.1880],[19.4255,-99.2080],[19.4165,-99.2255],[19.4050,-99.2160],[19.4090,-99.1900]];
+const PLACES=[{nm:'Chapultepec',lat:19.4185,lon:-99.2060},{nm:'Centro Histórico',lat:19.4340,lon:-99.1330},{nm:'C.U.',lat:19.3320,lon:-99.1870}];
+const ADS=['Roma Norte','Condesa','Polanco'];
+
+const SITES=[
+ {id:'valle',nm:'Del Valle / Eje 7',lat:19.3830,lon:-99.1665,renta:38000,nota:'Local sobre Av. Coyoacán, a 1.6 km del actual.'},
+ {id:'polanco',nm:'Polanco / Anzures',lat:19.4330,lon:-99.1900,renta:95000,nota:'Zona de ticket alto y renta alta; otro tipo de clienta.'},
+ {id:'santafe',nm:'Santa Fe',lat:19.3660,lon:-99.2600,renta:78000,nota:'Mercado aparte, dentro de plaza; tráfico de oficinas.'},
+ {id:'coyoacan',nm:'Coyoacán / Del Carmen',lat:19.3500,lon:-99.1620,renta:42000,nota:'Casa adaptada cerca del centro de Coyoacán.'},
+];
+
+// ---------- métricas
+const METRICS={
+ cl:{nm:'Clientas',fmt:v=>String(v),ramp:'orchid',get:c=>c.cl,desc:'clientas activas en 12 meses'},
+ ing:{nm:'Ingresos 12 m',fmt:v=>moneyK(v),ramp:'orchid',get:c=>c.ing,desc:'ingresos de los últimos 12 meses'},
+ tick:{nm:'Gasto por clienta',fmt:v=>money(v),ramp:'orchid',get:c=>c.tick,desc:'gasto promedio al año por clienta'},
+ freq:{nm:'Días entre visitas',fmt:v=>Math.round(v)+' d',ramp:'orchid',get:c=>c.freq,desc:'días promedio entre una visita y la siguiente',invert:true},
+ can:{nm:'Cancelaciones',fmt:v=>v+'%',ramp:'red',get:c=>c.can,desc:'citas canceladas o no asistidas',invert:true},
+};
+const RAMPS={orchid:['#F7E9F1','#E7B7D3','#D18BB8','#C2559A','#8C3B70'],red:['#FBEDEC','#F2C7C4','#E09B96','#C96B65','#B4322F']};
+const ORIGINS={all:'Todas',ig:'Instagram',maps:'Google Maps',rec:'Recomendación'};
+const OCOL={ig:'#C2559A',maps:'#2F7C74',rec:'#C8A15B'};
+
+// ---------- estado
+let S={metric:'cl',view:'ciudad',origin:'all',rings:true,ads:false,sel:null,site:null};
+const W=560,H=700,PAD=26;
+const BOUNDS={ciudad:{x0:-12.5,x1:7.5,y0:-10,y1:15},cerca:{x0:-4.6,x1:4.6,y0:-5.75,y1:5.75}};
+function proj(lat,lon){
+  const b=BOUNDS[S.view];
+  const dx=(lon-SALON.lon)*KM_LON,dy=(lat-SALON.lat)*KM_LAT;
+  return {x:PAD+(dx-b.x0)/(b.x1-b.x0)*(W-2*PAD),y:H-PAD-(dy-b.y0)/(b.y1-b.y0)*(H-2*PAD)};
+}
+const scale=()=>{const b=BOUNDS[S.view];return (W-2*PAD)/(b.x1-b.x0);};
+const visible=c=>{const b=BOUNDS[S.view],dx=(c.lon-SALON.lon)*KM_LON,dy=(c.lat-SALON.lat)*KM_LAT;return dx>=b.x0&&dx<=b.x1&&dy>=b.y0&&dy<=b.y1;};
+const shown=()=>COLS.filter(c=>S.view==='ciudad'||visible(c));
+// clientas de una colonia según el filtro de origen
+const cl=c=>S.origin==='all'?c.cl:Math.round(c.cl*(c.mix[S.origin]||0)/100);
+const ing=c=>S.origin==='all'?c.ing:Math.round(c.ing*(c.mix[S.origin]||0)/100);
+const val=c=>{const m=METRICS[S.metric];return m===METRICS.cl?cl(c):m===METRICS.ing?ing(c):m.get(c);};
+
+function bucket(v,lo,hi){if(hi<=lo)return 2;const t=(v-lo)/(hi-lo);return Math.max(0,Math.min(4,Math.floor(t*5-1e-9)));}
+
+// ---------- mapa
+function renderMap(){
+  const list=shown().filter(c=>cl(c)>0);
+  const vals=list.map(val),lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  const ramp=RAMPS[METRICS[S.metric].ramp],inv=!!METRICS[S.metric].invert;
+  const maxCl=Math.max.apply(null,list.map(cl))||1;
+  const rOf=c=>4+Math.sqrt(cl(c)/maxCl)*(S.view==='cerca'?30:17);
+  const c0=proj(SALON.lat,SALON.lon),sc=scale();
+  // ---- capa base
+  let g='<polygon class="park" points="'+PARK.map(p=>{const q=proj(p[0],p[1]);return q.x.toFixed(1)+','+q.y.toFixed(1);}).join(' ')+'"/>';
+  const avMid=[];
+  AVENUES.forEach(a=>{
+    const pts=a.p.map(p=>proj(p[0],p[1]));
+    g+='<polyline class="av'+(a.big?' big':'')+'" points="'+pts.map(q=>q.x.toFixed(1)+','+q.y.toFixed(1)).join(' ')+'"/>';
+    avMid.push({nm:a.nm,q:pts[Math.floor(pts.length/2)]});
+  });
+  const ringsDrawn=[];
+  if(S.rings)[3,6,10].forEach(r=>{
+    if(r*sc>(W-2*PAD)*.95)return;
+    g+='<circle class="ring" cx="'+c0.x.toFixed(1)+'" cy="'+c0.y.toFixed(1)+'" r="'+(r*sc).toFixed(1)+'"/>';
+    ringsDrawn.push(r);
+  });
+  if(S.ads)ADS.forEach(nm=>{const c=COLS.find(x=>x.nm===nm);if(!c||(S.view==='cerca'&&!visible(c)))return;const q=proj(c.lat,c.lon);
+    g+='<circle class="ads" cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+(rOf(c)+7).toFixed(1)+'"/>';});
+  const sorted=list.slice().sort((a,b)=>cl(b)-cl(a));
+  sorted.slice().reverse().forEach(c=>{
+    const q=proj(c.lat,c.lon),b=bucket(val(c),lo,hi);
+    g+='<circle class="bub'+(S.sel===c.nm?' sel':'')+'" data-nm="'+esc(c.nm)+'" cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+rOf(c).toFixed(1)+'" fill="'+ramp[inv?4-b:b]+'" fill-opacity=".88"/>';
+  });
+  // ---- marcador del salón, encima de todo
+  g+='<circle cx="'+c0.x.toFixed(1)+'" cy="'+c0.y.toFixed(1)+'" r="12" fill="#FBF7F8" opacity=".9"/>';
+  g+='<path class="salon" d="M'+c0.x.toFixed(1)+' '+(c0.y-9).toFixed(1)+'l2.7 6 6.6.6-5 4.4 1.5 6.5-5.8-3.5-5.8 3.5 1.5-6.5-5-4.4 6.6-.6z"/>';
+  // ---- etiquetas, por prioridad y sin encimarse
+  const placed=[{x0:c0.x-13,y0:c0.y-13,x1:c0.x+13,y1:c0.y+13}];
+  const fits=b=>!placed.some(p=>!(b.x1<p.x0||b.x0>p.x1||b.y1<p.y0||b.y0>p.y1));
+  function label(cx,cy,r,text,size,cls,only){
+    const w=text.length*size*0.56,h=size*1.15;
+    const opts=only||[[cx+r+5,cy+size*0.34,'start'],[cx-r-5,cy+size*0.34,'end'],[cx,cy-r-5,'middle'],[cx,cy+r+size+3,'middle']];
+    for(let i=0;i<opts.length;i++){const o=opts[i];
+      const x0=o[2]==='start'?o[0]:o[2]==='end'?o[0]-w:o[0]-w/2;
+      const box={x0:x0-2,y0:o[1]-h,x1:x0+w+2,y1:o[1]+3};
+      if(box.x0<2||box.x1>W-2||box.y0<2||box.y1>H-2)continue;
+      if(fits(box)){placed.push(box);return '<text class="'+cls+'" x="'+o[0].toFixed(1)+'" y="'+o[1].toFixed(1)+'" text-anchor="'+o[2]+'">'+esc(text)+'</text>';}}
+    return '';
+  }
+  let lb=label(c0.x,c0.y,13,'Pandora · Nápoles',11,'salonlbl',[[c0.x,c0.y+26,'middle'],[c0.x,c0.y-18,'middle'],[c0.x+16,c0.y+4,'start']]);
+  ringsDrawn.forEach(r=>{lb+=label(c0.x,c0.y-r*sc,0,r+' km',9,'ringlbl',[[c0.x,c0.y-r*sc-4,'middle'],[c0.x+r*sc*0.72,c0.y-r*sc*0.72,'middle']]);});
+  let nlbl=0;
+  sorted.forEach(c=>{const q=proj(c.lat,c.lon),t=label(q.x,q.y,rOf(c),c.nm,10,'lbl');if(t){nlbl++;lb+=t;}});
+  PLACES.forEach(p=>{const q=proj(p.lat,p.lon);lb+=label(q.x,q.y,0,p.nm,8.5,'avlbl',[[q.x,q.y,'middle']]);});
+  avMid.forEach(a=>{lb+=label(a.q.x,a.q.y,4,a.nm,8.5,'avlbl');});
+  $('map').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mapa esquemático de la Ciudad de México con las colonias donde viven las clientas">'+g+lb+'</svg>';
+  Array.prototype.forEach.call($('map').querySelectorAll('.bub'),el=>{
+    el.addEventListener('click',()=>select(el.dataset.nm));
+    el.addEventListener('mouseenter',e=>tip(el.dataset.nm,e));
+    el.addEventListener('mousemove',e=>tip(el.dataset.nm,e));
+    el.addEventListener('mouseleave',hideTip);
+  });
+  const hidden=COLS.length-list.length;
+  $('mapNote').textContent=list.length+' colonias'+(hidden?' · '+hidden+' fuera del encuadre':'');
+  const m=METRICS[S.metric];
+  $('legend').innerHTML='<span class="sc"><i style="width:9px;height:9px"></i><i style="width:15px;height:15px"></i><i style="width:23px;height:23px"></i> tamaño: clientas</span>'
+   +'<span class="ramp"><span class="rl">'+m.fmt(inv?hi:lo)+'</span>'+ramp.map(c=>'<i style="background:'+c+'"></i>').join('')+'<span class="rl">'+m.fmt(inv?lo:hi)+'</span></span>'
+   +'<span>color: '+esc(m.nm.toLowerCase())+'</span>'
+   +'<span>'+nlbl+' colonias con nombre · pasa el cursor por las demás</span>'
+   +(S.ads?'<span style="color:var(--blue)">○ colonias con publicidad hoy</span>':'');
+}
+let tipEl=null;
+function tip(nm,e){
+  const c=COLS.find(x=>x.nm===nm);if(!c)return;
+  if(!tipEl){tipEl=document.createElement('div');tipEl.className='tip';$('mapwrap').appendChild(tipEl);}
+  tipEl.innerHTML='<b>'+esc(c.nm)+'</b><span class="m">'+cl(c)+' clientas · '+moneyK(ing(c))+' · '+c.d.toFixed(1)+' km</span><span class="m">'+money(c.tick)+' al año · cada '+c.freq+' días · '+c.can+'% cancela</span>';
+  const r=$('mapwrap').getBoundingClientRect();
+  let x=e.clientX-r.left+14,y=e.clientY-r.top-10;
+  if(x>r.width-240)x-=250;
+  tipEl.style.left=x+'px';tipEl.style.top=Math.max(0,y)+'px';tipEl.style.display='block';
+}
+function hideTip(){if(tipEl)tipEl.style.display='none';}
+
+// ---------- tabla
+const COLUMNS=[['nm','Colonia'],['d','km'],['cl','Clientas'],['ing','Ingresos'],['tick','$/clienta'],['freq','Días'],['can','Cancela']];
+function renderTable(){
+  const m=S.metric;
+  $('thead').innerHTML='<tr>'+COLUMNS.map(c=>'<th data-k="'+c[0]+'" class="'+(c[0]===m||(m==='cl'&&c[0]==='cl')?'on':'')+'">'+esc(c[1])+'</th>').join('')+'</tr>';
+  const list=shown().filter(c=>cl(c)>0).slice().sort((a,b)=>METRICS[m].invert?val(a)-val(b):val(b)-val(a));
+  const mx=Math.max.apply(null,list.map(c=>cl(c)))||1;
+  $('tbody').innerHTML=list.map(c=>'<tr class="row'+(S.sel===c.nm?' sel':'')+'" data-nm="'+esc(c.nm)+'">'
+    +'<td>'+esc(c.nm)+'<div class="trk"><i style="width:'+(cl(c)/mx*100).toFixed(0)+'%"></i></div></td>'
+    +'<td class="num">'+c.d.toFixed(1)+'</td><td class="num">'+cl(c)+'</td><td class="num">'+moneyK(ing(c))+'</td>'
+    +'<td class="num">'+money(c.tick)+'</td><td class="num">'+c.freq+'</td><td class="num">'+c.can+'%</td></tr>').join('');
+  Array.prototype.forEach.call($('tbody').querySelectorAll('.row'),el=>el.addEventListener('click',()=>select(el.dataset.nm)));
+  Array.prototype.forEach.call($('thead').querySelectorAll('th'),el=>el.addEventListener('click',()=>{
+    const k=el.dataset.k,map={cl:'cl',ing:'ing',tick:'tick',freq:'freq',can:'can'};
+    if(map[k]){S.metric=map[k];renderAll();}
+  }));
+  $('tblNote').textContent='ordenadas por '+METRICS[m].nm.toLowerCase();
+}
+
+// ---------- detalle
+function select(nm){S.sel=S.sel===nm?null:nm;renderMap();renderTable();renderDet();}
+function renderDet(){
+  const c=COLS.find(x=>x.nm===S.sel);
+  if(!c){$('det').innerHTML='<h3>Una colonia <small>haz clic en el mapa</small></h3><p class="note">Elige una burbuja o una fila de la tabla para ver cuántas clientas viven ahí, qué gastan, cada cuánto vuelven y por dónde llegaron.</p>';return;}
+  const mix=c.mix,ord=['ig','maps','rec'];
+  $('det').innerHTML='<h3>Detalle <small>'+esc(c.top)+'</small></h3>'
+   +'<div class="nm">'+esc(c.nm)+'</div><div class="ds">'+c.d.toFixed(1)+' km del salón · '+(c.d<=3?'dentro del primer anillo':c.d<=6?'entre 3 y 6 km':'más de 6 km')+'</div>'
+   +'<div class="kv">'
+   +'<div><span class="k">Clientas</span><span class="v">'+c.cl+'</span></div>'
+   +'<div><span class="k">Ingresos 12 m</span><span class="v">'+money(c.ing)+'</span></div>'
+   +'<div><span class="k">Gasto al año</span><span class="v">'+money(c.tick)+'</span></div>'
+   +'<div><span class="k">Entre visitas</span><span class="v">'+c.freq+' días</span></div>'
+   +'<div><span class="k">En sábado</span><span class="v">'+c.sab+'% de sus citas</span></div>'
+   +'<div><span class="k">Cancelaciones</span><span class="v">'+c.can+'%</span></div>'
+   +'</div>'
+   +'<div class="mix">'+ord.map(k=>'<i style="width:'+(mix[k]||0)+'%;background:'+OCOL[k]+'"></i>').join('')+'</div>'
+   +'<div class="mixl">'+ord.map(k=>'<span><b style="background:'+OCOL[k]+'"></b>'+esc(ORIGINS[k])+' '+(mix[k]||0)+'%</span>').join('')+'</div>'
+   +(ADS.indexOf(c.nm)>=0?'<p class="note">Aquí sí se anuncia hoy en Instagram.</p>':'<p class="note">Hoy no hay publicidad dirigida a esta colonia.</p>');
+}
+
+// ---------- hallazgos
+function renderIns(){
+  const sum=(arr,f)=>arr.reduce((a,c)=>a+f(c),0);
+  const tot=sum(COLS,c=>c.cl),totI=sum(COLS,c=>c.ing);
+  const near=COLS.filter(c=>c.d<=3),mid=COLS.filter(c=>c.d>3&&c.d<=6),far=COLS.filter(c=>c.d>6);
+  const nc=sum(near,c=>c.cl),ni=sum(near,c=>c.ing);
+  const fc=sum(far,c=>c.cl),fi=sum(far,c=>c.ing);
+  const tickNear=ni/nc,tickFar=fi/fc;
+  const canNear=sum(near,c=>c.can*c.cl)/nc,canFar=sum(far,c=>c.can*c.cl)/fc;
+  const igFar=sum(far,c=>c.cl*c.mix.ig/100)/fc*100,mapsNear=sum(near,c=>c.cl*c.mix.maps/100)/nc*100;
+  const valle=COLS.filter(c=>c.nm.indexOf('Del Valle')===0),vc=sum(valle,c=>c.cl),vrec=sum(valle,c=>c.cl*c.mix.rec/100)/vc*100;
+  const adsCl=sum(COLS.filter(c=>ADS.indexOf(c.nm)>=0),c=>c.cl);
+  const sab=sum(far,c=>c.sab*c.cl)/fc;
+  $('ins').innerHTML=
+   '<div><b>'+pct(nc/tot*100)+' de tus clientas vive a menos de 3 km</b> y deja '+pct(ni/totI*100)+' de los ingresos ('+moneyK(ni)+' de '+moneyK(totI)+'). El salón vive de su propio barrio.</div>'
+   +'<div class="sage"><b>Las de más de 6 km gastan '+(tickFar/tickNear).toFixed(1)+'× más al año</b> ('+money(tickFar)+' contra '+money(tickNear)+'), pero son solo '+fc+' clientas y el '+pct(sab)+' de sus citas cae en sábado.</div>'
+   +'<div class="warn"><b>Y cancelan el doble:</b> '+pct(canFar)+' contra '+pct(canNear)+' cerca del salón. Entre semana no pueden cruzar la ciudad.</div>'
+   +'<div><b>Instagram trae a las lejanas, Google Maps a las vecinas:</b> '+pct(igFar)+' de las de más de 6 km llegó por Instagram; '+pct(mapsNear)+' de las cercanas, buscando en el mapa.</div>'
+   +'<div class="warn"><b>Del Valle: '+vc+' clientas, '+pct(vrec)+' por recomendación</b> — y ahí nunca ha habido un anuncio. La pauta de hoy cubre '+adsCl+' clientas en tres colonias.</div>';
+}
+
+// ---------- segundo salón
+function evalSite(s){
+  const near=COLS.filter(c=>km(s,c)<=3);
+  const clients=near.reduce((a,c)=>a+c.cl,0),inc=near.reduce((a,c)=>a+c.ing,0);
+  const canib=near.filter(c=>c.d<=3),canibCl=canib.reduce((a,c)=>a+c.cl,0);
+  return {near,clients,inc,canibCl,canibPct:clients?canibCl/clients*100:0,dist:km(SALON,s)};
+}
+function renderSites(){
+  $('sites').innerHTML='';
+  SITES.forEach(s=>{
+    const r=evalSite(s);
+    const b=document.createElement('button');b.type='button';b.className='site'+(S.site===s.id?' on':'');b.dataset.id=s.id;
+    b.innerHTML='<div class="sn">'+esc(s.nm)+'</div><div class="sr">'+r.dist.toFixed(1)+' km del actual · renta '+moneyK(s.renta)+'/mes</div>'
+      +'<div class="sv"><span>Clientas a &lt; 3 km</span><b>'+r.clients+'</b></div>'
+      +'<div class="sv"><span>Ingresos que ya generan</span><b>'+moneyK(r.inc)+'</b></div>'
+      +'<div class="sv"><span>De ellas, ya cerca de Nápoles</span><b>'+pct(r.canibPct)+'</b></div>'
+      +'<div class="sv"><span>Clientas que ganarías de verdad</span><b>'+(r.clients-r.canibCl)+'</b></div>';
+    b.addEventListener('click',()=>{S.site=S.site===s.id?null:s.id;renderSites();});
+    $('sites').appendChild(b);
+  });
+  const s=SITES.find(x=>x.id===S.site);
+  if(!s){$('verdict').innerHTML='<div class="verdict">Elige un candidato para ver el veredicto con tus propias clientas.</div>';return;}
+  const r=evalSite(s),meses=r.inc/12,net=r.clients-r.canibCl;
+  let best=null,bestNet=-1;
+  SITES.forEach(x=>{const q=evalSite(x);if(q.canibPct>60)return;const n=q.clients-q.canibCl;if(n>bestNet){bestNet=n;best=x.id;}});
+  const cls=r.canibPct>60?'bad':r.clients<20?'warn':s.id===best?'ok':'warn';
+  let txt;
+  if(r.canibPct>60)txt='<b>Abrirías contra ti misma.</b> De las '+r.clients+' clientas que quedarían cerca, el '+pct(r.canibPct)+' ya tiene el salón de Nápoles a menos de 3 km: no ganas clientas nuevas, las repartes en dos locales y pagas '+moneyK(s.renta)+' de renta al mes por hacerlo.';
+  else if(r.clients<20)txt='<b>Sería empezar casi de cero.</b> Solo '+r.clients+' clientas tuyas quedarían cerca ('+moneyK(r.inc)+' al año, unos '+moneyK(meses)+' al mes) contra una renta de '+moneyK(s.renta)+'. Puede tener sentido como apuesta de mercado nuevo, pero no como extensión de lo que ya tienes.';
+  else if(s.id!==best)txt='<b>Base propia moderada y mucha superposición.</b> De las '+r.clients+' clientas que quedarían cerca, '+r.canibCl+' ya tienen Nápoles a la vuelta: solo '+net+' serían realmente del nuevo local. Con una renta de '+moneyK(s.renta)+' al mes, tendría que traer clientas nuevas desde la primera semana.';
+  else txt='<b>El mejor equilibrio de los cuatro.</b> '+r.clients+' clientas tuyas quedarían a menos de 3 km —'+moneyK(r.inc)+' al año, unos '+moneyK(meses)+' al mes— y solo el '+pct(r.canibPct)+' de ellas ya vive cerca de Nápoles. La renta de '+moneyK(s.renta)+' se cubre con la base actual antes de sumar una sola clienta nueva.';
+  $('verdict').innerHTML='<div class="verdict '+cls+'">'+txt+' <span style="color:var(--muted)">'+esc(s.nota)+' Colonias que capta: '+esc(r.near.map(c=>c.nm).join(', ')||'ninguna')+'.</span></div>';
+}
+
+// ---------- controles
+function chips(box,opts,cur,on){
+  $(box).innerHTML='';
+  opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.className=o[0]===cur?'on':'';b.textContent=o[1];b.dataset.k=o[0];
+    b.addEventListener('click',()=>on(o[0]));$(box).appendChild(b);});
+}
+function renderCtl(){
+  chips('metrics',Object.keys(METRICS).map(k=>[k,METRICS[k].nm]),S.metric,k=>{S.metric=k;renderAll();});
+  chips('views',[['ciudad','Toda la ciudad'],['cerca','5 km a la redonda']],S.view,k=>{S.view=k;renderAll();});
+  const counts={all:COLS.reduce((a,c)=>a+c.cl,0)};
+  ['ig','maps','rec'].forEach(k=>counts[k]=Math.round(COLS.reduce((a,c)=>a+c.cl*(c.mix[k]||0)/100,0)));
+  chips('origins',Object.keys(ORIGINS).map(k=>[k,ORIGINS[k]+' ('+counts[k]+')']),S.origin,k=>{S.origin=k;renderAll();});
+  $('btnRings').classList.toggle('on',S.rings);
+  $('btnAds').classList.toggle('on',S.ads);
+}
+function renderAll(){renderCtl();renderMap();renderTable();renderDet();renderIns();renderSites();}
+
+$('btnRings').addEventListener('click',()=>{S.rings=!S.rings;renderAll();});
+$('btnAds').addEventListener('click',()=>{S.ads=!S.ads;renderAll();});
+$('btnReset').addEventListener('click',()=>{S={metric:'cl',view:'ciudad',origin:'all',rings:true,ads:false,sel:null,site:null};renderAll();});
+window.addEventListener('error',e=>{$('selftest').textContent+=' JSERROR:'+e.message;});
+renderAll();
+
+if(FAST){(async()=>{try{
+  const tot=COLS.reduce((a,c)=>a+c.cl,0),totI=COLS.reduce((a,c)=>a+c.ing,0);
+  const near=COLS.filter(c=>c.d<=3).reduce((a,c)=>a+c.cl,0);
+  const b0=$('map').querySelectorAll('.bub').length;
+  S.metric='can';renderAll();const fillCan=$('map').querySelector('.bub').getAttribute('fill');
+  S.metric='tick';renderAll();
+  S.origin='ig';renderAll();const bIg=$('map').querySelectorAll('.bub').length,rowsIg=$('tbody').querySelectorAll('.row').length;
+  S.origin='all';S.view='cerca';renderAll();const bCerca=$('map').querySelectorAll('.bub').length;
+  S.view='ciudad';S.ads=true;renderAll();const adsN=$('map').querySelectorAll('.ads').length;
+  select('Del Valle Centro');const detTxt=$('det').querySelector('.nm').textContent;
+  const ev=SITES.map(s=>{const r=evalSite(s);return s.id+':'+r.clients+'/'+Math.round(r.canibPct)+'%';}).join(' ');
+  S.site='coyoacan';renderSites();const vd=$('verdict').querySelector('.verdict').className;
+  S.site='valle';renderSites();const vd2=$('verdict').querySelector('.verdict').className;
+  $('selftest').textContent+=' OK tot='+tot+' ing='+totI+' near3='+near+' bubbles='+b0+'/'+bIg+'/'+bCerca+' rowsIg='+rowsIg+' ads='+adsN+' can='+fillCan+' det='+detTxt+' sites=['+ev+'] verdicts='+vd+'|'+vd2+' ins='+$('ins').children.length;
+}catch(e){$('selftest').textContent+=' TESTERR:'+e.message;}})();}
+})();
+</script>
+</body></html>
