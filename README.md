@@ -14,6 +14,7 @@ son ficticios.
 | 4 | [Tu plan de autocuidado](https://sergeyshk.github.io/pandora-demo/autocuidado/) | Conversación en vez de formulario, plan revisado por la especialista, acompañamiento de cuatro semanas y resumen del mes con la membresía. |
 | 5 | [La ficha que se arma sola](https://sergeyshk.github.io/pandora-demo/ficha/) | La ficha de una clienta armada desde siete fuentes, con «rayos X» para ver de dónde salió cada dato y tres propuestas de qué hacer hoy. |
 | 6 | [El mapa de tus clientas](https://sergeyshk.github.io/pandora-demo/mapa/) | De qué colonias llegan, cuánto gastan, cada cuánto vuelven y por dónde te encontraron; al final, dónde convendría abrir el segundo salón. |
+| 7 | [Tu piel en una foto](https://sergeyshk.github.io/pandora-demo/piel/) | La clienta sube una selfie: la IA detecta el rostro, mide diez parámetros de la piel, respeta su fototipo y propone tratamientos de Pandora con precio y reserva. |
 
 Mientras el repositorio esté en privado, esos enlaces responden 404 y las demos se abren desde el
 disco: descarga la carpeta y abre `index.html`. Para volver a publicarlas:
@@ -22,8 +23,8 @@ carpeta raíz.
 
 Páginas HTML de un solo archivo, sin dependencias salvo las fuentes de Google Fonts.
 
-**Créditos de los materiales.** Las fotos de seguimiento de la demo 5 y las imágenes de la demo 2
-son de archivo (Unsplash), no de clientas reales. La geometría del mapa de la demo 6 —límites de
+**Créditos de los materiales.** Las fotos de seguimiento de la demo 5, los retratos de la demo 7 y las imágenes de la
+demo 2 son de archivo (Unsplash), no de clientas reales; nombres, edades y resultados son ficticios. La geometría del mapa de la demo 6 —límites de
 las alcaldías, avenidas, áreas verdes, agua y aeropuerto— viene de © colaboradores de
 OpenStreetMap, simplificada e incrustada en la página; el Bosque de Chapultepec está trazado de
 forma aproximada porque no figura como área en OSM.
