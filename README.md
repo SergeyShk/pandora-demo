@@ -15,6 +15,7 @@ son ficticios.
 | 5 | [La ficha que se arma sola](https://sergeyshk.github.io/pandora-demo/ficha/) | La ficha de una clienta armada desde siete fuentes, con «rayos X» para ver de dónde salió cada dato y tres propuestas de qué hacer hoy. |
 | 6 | [El mapa de tus clientas](https://sergeyshk.github.io/pandora-demo/mapa/) | De qué colonias llegan, cuánto gastan, cada cuánto vuelven y por dónde te encontraron; al final, dónde convendría abrir el segundo salón. |
 | 7 | [Tu piel en una foto](https://sergeyshk.github.io/pandora-demo/piel/) | La clienta sube una selfie: la IA detecta el rostro, mide diez parámetros de la piel, respeta su fototipo y propone tratamientos de Pandora con precio y reserva. |
+| 8 | [Pandora CRM](https://sergeyshk.github.io/pandora-demo/crm/) | La agenda del salón por cabina y por aparato, con la ficha, los paquetes, la lista de espera y la caja. Un día en cinco momentos: una cancelación que se llena sola y una reserva que la CRM no deja encimar. |
 
 Mientras el repositorio esté en privado, esos enlaces responden 404 y las demos se abren desde el
 disco: descarga la carpeta y abre `index.html`. Para volver a publicarlas:

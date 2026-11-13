@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pandora CRM</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--plum:#3B1531;--plum-2:#4E1F42;--orchid:#C2559A;--orchid-soft:#E7B7D3;--blush:#F5E6EE;--cream:#FBF7F8;--ink:#24191F;--muted:#7A6A74;--line:#E6D7DF;--gold:#C8A15B;--white:#FFFFFF;--sage:#2F7C74;--warn:#B26A1B;--bad:#B4322F;
+--l-bg:#F8E3EF;--l-bd:#C2559A;--v-bg:#E1F0EC;--v-bd:#2F7C74;--c-bg:#F7EDD9;--c-bd:#B08A3E;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--orchid);outline-offset:2px}
+.back{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12px;color:var(--orchid);text-decoration:none;margin-left:10px;letter-spacing:0}
+.back:hover{text-decoration:underline}
+header{padding:16px 22px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;font-weight:600;color:var(--muted);margin:0 0 2px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;line-height:1;margin:0}
+h1 em{font-style:italic;color:var(--orchid)}
+.sub{font-size:13px;color:var(--muted);margin:4px 0 0;max-width:92ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button,.seg button,.tabs button{font-size:12.5px;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.ctl button.primary{background:var(--plum);color:#fff;border-color:var(--plum)}
+.ctl button.primary:hover{background:var(--plum-2)}
+.banner{margin:14px 22px 0;padding:10px 14px;border:1px solid var(--gold);background:#FFF8E8;border-radius:10px;font-size:13px}
+.banner b{font-weight:600}
+
+.stepper{display:flex;gap:6px;padding:12px 22px 0;overflow-x:auto}
+.stepper div{flex:1;min-width:128px;border-top:3px solid var(--line);padding-top:6px;font-size:12px;color:var(--muted)}
+.stepper div b{display:block;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.04em}
+.stepper div.done{border-top-color:var(--orchid-soft);color:var(--ink)}
+.stepper div.cur{border-top-color:var(--orchid);color:var(--ink)}
+.stepper div.cur b{color:var(--orchid)}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;padding:14px 22px 26px;align-items:start}
+.board{background:var(--white);border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--blush)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border-color:transparent;background:transparent;font-weight:500}
+.tabs button.on{background:var(--white);border-color:var(--line);color:var(--plum)}
+.tabs button .cnt{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);margin-left:4px}
+.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.clock{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--plum);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.clock b{color:var(--orchid);font-weight:500}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--white)}
+.seg button{border:0;border-radius:0;padding:4px 11px}
+.seg button.on{background:var(--plum);color:#fff}
+.tgl.on{background:var(--plum)!important;color:#fff;border-color:var(--plum)!important}
+
+/* agenda */
+.calwrap{overflow-x:auto}
+.cal{display:grid;grid-template-columns:50px repeat(var(--n),minmax(158px,1fr));min-width:calc(50px + var(--n)*158px)}
+.ch{padding:9px 10px 8px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);position:sticky;top:0;background:var(--white);z-index:3}
+.ch b{display:block;font-size:13px;font-weight:600}
+.ch span{display:block;font-size:11.5px;color:var(--muted)}
+.ch .ob{height:5px;background:var(--blush);border-radius:3px;margin-top:6px;overflow:hidden}
+.ch .ob i{display:block;height:100%;border-radius:3px;background:var(--plum);transition:width .5s ease}
+.ch.l .ob i{background:var(--l-bd)}.ch.v .ob i{background:var(--v-bd)}.ch.c .ob i{background:var(--c-bd)}
+.ch em{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted)}
+.gh{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--white);z-index:3}
+.gut{position:relative;height:calc(720px * 1.1)}
+.gut span{position:absolute;right:7px;transform:translateY(-50%);font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted)}
+.gut span:first-child{transform:none}
+.col{position:relative;height:calc(720px * 1.1);border-left:1px solid var(--line);
+ background-image:linear-gradient(to bottom,var(--line) 1px,transparent 1px),linear-gradient(to bottom,#F3EAEF 1px,transparent 1px);
+ background-size:100% 66px,100% 33px}
+.ap{position:absolute;left:4px;right:4px;border:0;border-left:3px solid var(--l-bd);background:var(--l-bg);border-radius:6px;padding:3px 7px;text-align:left;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:0;line-height:1.2;transition:opacity .3s ease,box-shadow .2s ease}
+.ap.v{border-left-color:var(--v-bd);background:var(--v-bg)}
+.ap.c{border-left-color:var(--c-bd);background:var(--c-bg)}
+.ap:hover{box-shadow:0 3px 10px rgba(59,21,49,.16);z-index:2}
+.ap .tm{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--muted)}
+.ap .nm{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap .sv{font-size:11px;color:var(--ink);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap .st{position:absolute;top:3px;right:5px;font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.03em;border-radius:999px;padding:0 6px;background:rgba(255,255,255,.75);color:var(--sage)}
+.ap.short{flex-direction:row;align-items:center;gap:5px;padding-top:0;padding-bottom:0}
+.ap.short .sv{font-size:10.5px}
+.ap.short .st{top:50%;transform:translateY(-50%)}
+.ap.mid{padding-top:2px;padding-bottom:1px;justify-content:center}
+.ap.mid .nm{padding-right:20px}
+.ap.mid .tm{margin-right:3px}
+.ap.done{opacity:.5}
+.ap.done:hover{opacity:.85}
+.ap.in{box-shadow:0 0 0 2px var(--orchid);opacity:1}
+.ap.in .st{background:var(--orchid);color:#fff}
+.ap.pend{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 5px,transparent 5px 10px)}
+.ap.pend .st{color:var(--warn)}
+.ap.cx{background:repeating-linear-gradient(135deg,#F4EEF1 0 6px,#FBF7F8 6px 12px);border-left-color:#C9B8C2;opacity:.85}
+.ap.cx .nm,.ap.cx .sv{text-decoration:line-through;color:var(--muted)}
+.ap.cx .st{color:var(--bad)}
+.ap.flash{animation:flash 1.6s ease 2}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(194,85,154,0)}50%{box-shadow:0 0 0 4px rgba(194,85,154,.45)}}
+.ghost{position:absolute;left:4px;right:4px;border-radius:6px;font-size:11px;line-height:1.25;padding:3px 7px;z-index:4}
+.ghost.bad{border:2px dashed var(--bad);background:rgba(180,50,47,.05);pointer-events:none}
+.ghost.bad .tag{position:absolute;right:-2px;bottom:calc(100% + 3px);background:var(--bad);color:#fff;border-radius:5px;padding:2px 7px;white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:10px}
+.ghost.opt{border:2px dashed var(--sage);background:rgba(47,124,116,.08);color:var(--sage);cursor:pointer;text-align:left;font-weight:600}
+.ghost.opt:hover{background:rgba(47,124,116,.18)}
+.now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--orchid);z-index:5;pointer-events:none}
+.now::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--orchid)}
+.gut .nowlbl{position:absolute;right:3px;transform:translateY(-50%);font-family:"IBM Plex Mono",monospace;font-size:10px;color:#fff;background:var(--orchid);border-radius:4px;padding:0 4px;z-index:6}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* tables */
+.pane{padding:14px 16px 18px}
+.pane h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:700;margin:0 0 4px}
+.pane .lede{font-size:12.5px;color:var(--muted);margin:0 0 12px;max-width:80ch}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px dashed var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+tr.tot td{border-bottom:0;border-top:1px solid var(--line);font-weight:600}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--cream)}
+.prog{display:flex;align-items:center;gap:8px}
+.prog .pb{flex:1;min-width:70px;height:7px;background:var(--blush);border-radius:4px;overflow:hidden}
+.prog .pb i{display:block;height:100%;background:var(--orchid);border-radius:4px}
+.prog span{font-family:"IBM Plex Mono",monospace;font-size:11.5px;white-space:nowrap}
+.chip{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.03em;border-radius:999px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.chip.ok{color:var(--sage)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}.chip.mut{color:var(--muted)}.chip.or{color:var(--orchid)}
+.search{display:flex;gap:8px;align-items:center;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:5px 12px;max-width:360px;margin-bottom:10px}
+.search input{border:0;outline:0;background:transparent;font:inherit;width:100%}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.crow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--white);cursor:pointer;text-align:left}
+.crow:hover{border-color:var(--orchid-soft);box-shadow:0 4px 12px rgba(59,21,49,.07)}
+.av{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:15px;color:var(--plum);background:linear-gradient(150deg,#F3D9E6,#D9A9C7)}
+.crow .nm{font-weight:600;font-size:13px}
+.crow .mt{font-size:11.5px;color:var(--muted)}
+.methods{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.methods div{border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--cream);min-width:130px}
+.methods b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:600;line-height:1.05;color:var(--plum)}
+.methods span{font-size:11.5px;color:var(--muted)}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px;background:var(--cream)}
+
+/* sidebar */
+aside.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.panel h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi div{background:var(--plum);color:#fff;border-radius:10px;padding:8px 11px}
+.kpi b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:600;line-height:1.05;color:var(--orchid-soft);font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:11.5px}
+.kpi em{display:block;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:10.5px;opacity:.7}
+.kpi div.bump b{animation:bump .7s ease}
+@keyframes bump{0%{color:#fff;transform:scale(1.08)}100%{color:var(--orchid-soft);transform:none}}
+.tasks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px}
+.tasks li{display:grid;grid-template-columns:16px 1fr;gap:6px;align-items:baseline}
+.tasks li::before{content:"○";color:var(--warn);font-size:12px}
+.tasks li.ok{color:var(--muted)}
+.tasks li.ok::before{content:"✓";color:var(--sage)}
+.tasks li small{display:block;font-size:11.5px;color:var(--sage)}
+.feed{display:flex;flex-direction:column;gap:10px}
+.msg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--white);transition:opacity .3s ease}
+.msg.cur{border-color:var(--orchid);box-shadow:0 6px 18px rgba(194,85,154,.12)}
+.msg.old{opacity:.62}
+.msg.old:hover{opacity:1}
+.mh{display:flex;gap:8px;align-items:baseline;margin-bottom:5px}
+.mh .mt{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--orchid)}
+.mh b{font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;font-weight:700;line-height:1.1}
+.mb{font-size:13px;display:flex;flex-direction:column;gap:7px}
+.mb p{margin:0}
+.mb ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px}
+.mb .res{background:#EEF6F4;border-left:3px solid var(--sage);border-radius:6px;padding:7px 10px}
+.mb .warnbox{background:#FDF3F2;border-left:3px solid var(--bad);border-radius:6px;padding:7px 10px}
+.ma{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ma:empty{display:none}
+.act{font-size:12.5px;border:1px solid var(--line);background:var(--white);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--plum)}
+.act.primary{background:var(--orchid);border-color:var(--orchid);color:#fff}
+.act:disabled{opacity:.45;cursor:default}
+.wa{border-radius:12px;padding:7px 10px;font-size:12.5px;max-width:92%}
+.wa .who{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--muted);margin-bottom:2px}
+.wa.in{background:#F1ECEF;border-top-left-radius:3px;align-self:flex-start}
+.wa.out{background:#DCF8C6;border-top-right-radius:3px;align-self:flex-end;color:#1E2A1E}
+.rank{list-style:none;padding:0!important;margin:0}
+.rank li{display:grid;grid-template-columns:22px 1fr;gap:6px;border-bottom:1px dashed var(--line);padding:4px 0}
+.rank li:last-child{border-bottom:0}
+.rank li b{font-weight:600}
+.rank li .why{display:block;font-size:11.5px;color:var(--muted)}
+.rank li.y::before{content:"✓";color:var(--sage);font-weight:600}
+.rank li.n::before{content:"✕";color:var(--bad)}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.wl li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.wl li:last-child{border-bottom:0;padding-bottom:0}
+.wl .mt{display:block;font-size:11.5px;color:var(--muted)}
+.trace{background:var(--plum);color:#F3E6EE;border-radius:12px;padding:10px 12px;font-family:"IBM Plex Mono",monospace;font-size:10.8px;line-height:1.5;max-height:380px;overflow:auto}
+.trace[hidden]{display:none}
+.trace h3{font-family:"Cormorant Garamond",Georgia,serif;color:#fff;font-size:18px;margin:0 0 6px}
+.trace .ln{border-bottom:1px solid rgba(255,255,255,.08);padding:2px 0}
+.trace .ts{color:var(--gold);margin-right:6px}
+.trace .k{color:var(--orchid-soft)}
+.trace .ok{color:#9FD8CC}
+.trace .bd{color:#FFB3AE}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(36,25,31,.38);z-index:40}
+.scrim[hidden],.drawer[hidden]{display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--white);z-index:41;box-shadow:-18px 0 50px rgba(36,25,31,.22);overflow-y:auto;padding:18px 18px 26px}
+.dx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--white);cursor:pointer;color:var(--plum)}
+.dh{display:flex;gap:12px;align-items:center;margin:0 34px 12px 0}
+.dh .av{width:50px;height:50px;font-size:21px}
+.dh .nm{font-family:"Cormorant Garamond",Georgia,serif;font-size:25px;font-weight:600;line-height:1.05}
+.dh .mt{font-size:12px;color:var(--muted);margin-top:2px}
+.dsec{border-top:1px solid var(--line);padding:11px 0}
+.dsec h4{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:400;margin:0 0 7px}
+.kv{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.kv div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.kv div:last-child{border-bottom:0;padding-bottom:0}
+.kv span:first-child{color:var(--muted);white-space:nowrap}
+.kv span:last-child{text-align:right}
+.dots{display:flex;gap:4px;margin-top:6px}
+.dots i{flex:1;height:7px;border-radius:4px;background:var(--blush)}
+.dots i.on{background:var(--orchid)}
+.dots i.today{background:repeating-linear-gradient(135deg,var(--orchid) 0 4px,var(--orchid-soft) 4px 8px)}
+.al{border-left:3px solid var(--bad);background:#FDF3F2;border-radius:6px;padding:6px 10px;font-size:12.5px;margin-top:6px}
+.al.warn{border-left-color:var(--warn);background:#FFF8E8}
+.al.ok{border-left-color:var(--sage);background:#EEF6F4}
+.quote{font-size:12.5px;background:var(--blush);border-radius:8px;padding:7px 10px;margin-top:6px}
+.quote b{font-weight:600}
+.chk{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.chk li::before{content:"✓ ";color:var(--sage);font-weight:600}
+.fld{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.fld label{width:70px;color:var(--muted)}
+.fld input{width:64px;font:inherit;font-family:"IBM Plex Mono",monospace;border:1px solid var(--orchid);border-radius:6px;padding:3px 7px;color:var(--plum)}
+.fld small{color:var(--muted);font-size:11.5px}
+.dict{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0 10px;font-size:12.5px}
+.dict .mic{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--orchid)}
+.dict p{margin:3px 0 6px;font-style:italic}
+.dict .parsed{display:flex;flex-wrap:wrap;gap:5px}
+.dict .parsed span{font-size:11.5px;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.dict .parsed b{font-weight:600;color:var(--sage)}
+
+.pagefoot{margin:0 22px 26px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);max-width:110ch}
+#selftest{display:none}
+@media (max-width:1060px){.app{grid-template-columns:1fr}}
+@media (max-width:640px){header,.stepper,.app{padding-left:16px;padding-right:16px}.banner,.pagefoot{margin-left:16px;margin-right:16px}h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <p class="brand">Pandora Beauty Lab · prototipo <a class="back" href="../">← todas las demos</a></p>
+    <h1>Pandora <em>CRM</em></h1>
+    <p class="sub">La agenda del salón por cabina y por aparato, con la ficha de cada clienta, los paquetes, la caja y los asistentes trabajando dentro. Un día completo en cinco momentos, con datos ficticios.</p>
+  </div>
+  <div class="ctl"><button type="button" id="btnNext" class="primary">Siguiente momento →</button><button type="button" id="btnTrace" class="tgl">Detrás de cámaras</button><button type="button" id="btnReset">Reiniciar</button></div>
+</header>
+<div class="banner"><b>Cómo ver la demo.</b> Es un día del salón en cinco momentos: avanza con «Siguiente momento» y usa los botones de cada aviso, a la derecha. Cualquier cita se abre con un clic, y las pestañas muestran clientas, paquetes y caja con los mismos datos. Nada sale de esta página.</div>
+<div class="stepper" id="stepper"></div>
+<div class="app">
+  <section class="board" aria-label="Agenda y registros">
+    <div class="bar">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="right"><span class="clock" id="clock"></span><div class="seg" id="viewSeg"><button type="button" data-v="cab" class="on">Por cabina</button><button type="button" data-v="esp">Por especialista</button></div></div>
+    </div>
+    <div id="view"></div>
+  </section>
+  <aside class="side">
+    <div class="panel"><h3>Hoy <small>se calcula sola</small></h3><div class="kpi" id="kpi"></div><ul class="tasks" id="tasks"></ul></div>
+    <div class="panel"><h3>Avisos del asistente <small>lo más nuevo arriba</small></h3><div class="feed" id="feed"></div></div>
+    <div class="trace" id="trace" hidden><h3>Detrás de cámaras</h3><div id="trlog"></div></div>
+    <div class="panel"><h3>Lista de espera <small>se ofrece sola</small></h3><ul class="wl" id="wl"></ul></div>
+  </aside>
+</div>
+<p class="pagefoot">Prototipo guiado de la CRM propia de Pandora: la agenda, las reglas y los números se calculan en esta página con datos ficticios. En la versión real vive sobre la base de datos del salón —la misma que usan la recepcionista y los demás asistentes—, cada cambio queda registrado con quién lo hizo, y el expediente y las fotos solo los ven el equipo y la dirección.</p>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Ficha de la clienta"><button type="button" class="dx" id="dx" aria-label="Cerrar">✕</button><div id="dbody"></div></aside>
+<div id="selftest"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search);
+const AUTOTEST=Q.get('autotest')==='1';
+const UPTO=parseInt(Q.get('upto')||'0',10);
+const FAST=AUTOTEST||UPTO>0;
+const wait=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
+const PX=1.1, OPEN=540, CLOSE=1260, DAY=CLOSE-OPEN;
+const t2m=t=>{const p=t.split(':').map(Number);return p[0]*60+p[1]};
+const m2t=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const money=n=>'$'+n.toLocaleString('es-MX');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const CAB={L:{n:'Cabina 1',d:'Venus Legacy',c:'l'},V:{n:'Cabina 2',d:'Venus Versa',c:'v'},C:{n:'Cabina 3',d:'Rituales e Hydrafacial',c:'c'}};
+const ESP={ana:{n:'Ana'},sofia:{n:'Sofía'}};
+const SRV={
+ leg_abd:{n:'Venus Legacy · abdomen',sh:'Legacy abdomen',d:45,cab:'L',p:2300},
+ leg_ros:{n:'Venus Legacy · rostro',sh:'Legacy rostro',d:45,cab:'L',p:2100},
+ leg_mus:{n:'Venus Legacy · muslos',sh:'Legacy muslos',d:45,cab:'L',p:2400},
+ val_ros:{n:'Valoración + Venus Legacy rostro',sh:'Valoración + Legacy rostro',d:45,cab:'L',p:2300},
+ val_abd:{n:'Valoración + Venus Legacy abdomen',sh:'Valoración + Legacy abdomen',d:45,cab:'L',p:2300},
+ versa_ff:{n:'Venus Versa · fotofacial',sh:'Versa fotofacial',d:30,cab:'V',p:3200},
+ ipl_ax:{n:'Venus Versa · IPL axilas',sh:'IPL axilas',d:15,cab:'V',p:900},
+ ipl_lab:{n:'Venus Versa · IPL labio superior',sh:'IPL labio',d:15,cab:'V',p:700},
+ hydra:{n:'Hydrafacial',sh:'Hydrafacial',d:60,cab:'C',p:2200},
+ ritual:{n:'Ritual facial de cabina',sh:'Ritual facial',d:60,cab:'C',p:1200}
+};
+const TAGS={fiel:['fiel','ok'],nueva:['nueva','or'],miembro:['membresía','ok'],riesgo:['paquete detenido','bad'],vuelve:['vuelve hoy','ok']};
+const CLI={
+ lucia:{n:'Lucía Méndez',tag:'fiel',o:'Instagram',pref:'mañanas · Ana',v:9},
+ valeria:{n:'Valeria Torres',o:'Google Maps',pref:'sin preferencia registrada',v:2},
+ fernanda:{n:'Fernanda Ruiz',tag:'fiel',o:'recomendación',pref:'mañanas',v:11},
+ mariana:{n:'Mariana Ríos',tag:'fiel',o:'recomendación de Andrea G.',pref:'sábados 10:00 · Sofía · notas de voz',v:17,rfc:true,alerts:[['warn','Antes de IPL: suspender retinol 5 días y nada de cera entre sesiones.']],note:['Sofía','Toleró bien el nivel 3, sin molestia. La próxima podemos subir a 3.5 si la piel sigue igual.']},
+ elena:{n:'Elena Duarte',o:'Instagram',pref:'mediodía',v:4},
+ carmen:{n:'Carmen Ortiz',tag:'fiel',o:'recomendación',pref:'mediodía · Ana',v:14},
+ natalia:{n:'Natalia Herrera',o:'Instagram',pref:'tarde',v:5},
+ daniela:{n:'Daniela Cruz',o:'Google Maps',pref:'mediodía',v:3,rfc:true,alerts:[['ok','Pidió factura: RFC y uso de CFDI ya guardados en la ficha.']]},
+ beatriz:{n:'Beatriz Campos',tag:'nueva',o:'Instagram · anuncio',pref:'tarde',v:1},
+ monica:{n:'Mónica Salas',o:'recomendación',pref:'tarde · paga en efectivo',v:6},
+ paulina:{n:'Paulina Vázquez',tag:'nueva',o:'Instagram',pref:'tarde · Sofía',v:2},
+ rocio:{n:'Rocío Navarro',tag:'nueva',o:'Instagram',pref:'tarde',v:0},
+ isabel:{n:'Isabel Moreno',o:'recomendación',pref:'tarde · Sofía',v:7},
+ ximena:{n:'Ximena Lara',tag:'miembro',o:'Instagram',pref:'tarde · Ana',v:12},
+ andrea:{n:'Andrea Galván',tag:'fiel',o:'recomendación',pref:'tarde',v:8},
+ laura:{n:'Laura Gómez',o:'Google Maps',pref:'noche',v:3},
+ renata:{n:'Renata Solís',tag:'riesgo',o:'Instagram · anuncio',pref:'entre semana, después de las 19:00 · prefiere texto',v:6,note:['Ana','Pidió bajar la intensidad, sintió molestia en la parte baja del abdomen. Bajamos a nivel 2. La próxima empezar en 2 y subir solo si está cómoda.']},
+ karla:{n:'Karla Ibáñez',o:'Instagram',pref:'solo mañanas',v:2},
+ sandra:{n:'Sandra Peña',o:'Google Maps',pref:'tardes',v:1},
+ gabriela:{n:'Gabriela Rivas',o:'Instagram',pref:'sábados',v:3},
+ patricia:{n:'Patricia León',o:'recomendación',pref:'mañanas',v:2},
+ itzel:{n:'Itzel Romero',tag:'nueva',o:'Google Maps',pref:'noche',v:0}
+};
+const PK0={
+ p_lucia:{cli:'lucia',srv:'leg_abd',tot:6,used:1,last:14},
+ p_fernanda:{cli:'fernanda',srv:'leg_ros',tot:6,used:3,last:21},
+ p_mariana:{cli:'mariana',srv:'ipl_ax',tot:6,used:4,last:35},
+ p_carmen:{cli:'carmen',srv:'leg_abd',tot:6,used:4,last:28},
+ p_natalia:{cli:'natalia',srv:'versa_ff',tot:4,used:2,last:30},
+ p_beatriz:{cli:'beatriz',srv:'leg_mus',tot:6,used:0,last:6},
+ p_isabel:{cli:'isabel',srv:'ipl_lab',tot:6,used:2,last:33},
+ p_andrea:{cli:'andrea',srv:'ipl_ax',tot:6,used:1,last:40},
+ p_laura:{cli:'laura',srv:'leg_abd',tot:6,used:2,last:21},
+ p_renata:{cli:'renata',srv:'leg_abd',tot:6,used:3,last:98,exp:'vencen en 3 semanas'},
+ p_gabriela:{cli:'gabriela',srv:'leg_mus',tot:6,used:2,last:41},
+ p_patricia:{cli:'patricia',srv:'versa_ff',tot:4,used:1,last:52}
+};
+const A0=[
+ {id:'a01',t:'09:00',srv:'leg_abd',esp:'ana',cli:'lucia',pk:'p_lucia'},
+ {id:'a02',t:'09:30',srv:'versa_ff',esp:'sofia',cli:'valeria',pay:3200,met:'tarjeta'},
+ {id:'a03',t:'10:00',srv:'leg_ros',esp:'ana',cli:'fernanda',pk:'p_fernanda'},
+ {id:'a04',t:'11:00',srv:'ipl_ax',esp:'sofia',cli:'mariana',pk:'p_mariana'},
+ {id:'a05',t:'11:00',srv:'ritual',esp:'ana',cli:'elena',pay:1200,met:'tarjeta'},
+ {id:'a06',t:'12:00',srv:'leg_abd',esp:'ana',cli:'carmen',pk:'p_carmen'},
+ {id:'a07',t:'12:30',srv:'versa_ff',esp:'sofia',cli:'natalia',pk:'p_natalia'},
+ {id:'a08',t:'13:00',srv:'hydra',esp:'ana',cli:'daniela',pay:2200,met:'tarjeta',cfdi:true},
+ {id:'a09',t:'14:30',srv:'leg_mus',esp:'sofia',cli:'beatriz',pk:'p_beatriz',st:'pend'},
+ {id:'a10',t:'15:00',srv:'ritual',esp:'ana',cli:'monica',pay:1200,met:'efectivo'},
+ {id:'a11',t:'16:00',srv:'versa_ff',esp:'sofia',cli:'paulina',pay:11200,met:'Mercado Pago',payTxt:'Paquete de 4 fotofaciales',newPk:{id:'p_paulina',tot:4}},
+ {id:'a12',t:'17:00',srv:'val_ros',esp:'ana',cli:'rocio',pay:1800,met:'tarjeta',dep:500,depPaid:true,newc:true},
+ {id:'a13',t:'17:00',srv:'ipl_lab',esp:'sofia',cli:'isabel',pk:'p_isabel'},
+ {id:'a14',t:'18:00',srv:'ritual',esp:'ana',cli:'ximena',memb:true},
+ {id:'a15',t:'18:30',srv:'ipl_ax',esp:'sofia',cli:'andrea',pk:'p_andrea'},
+ {id:'a16',t:'19:00',srv:'leg_abd',esp:'sofia',cli:'laura',pk:'p_laura'}
+];
+const WL0=[
+ {cli:'renata',srv:'leg_abd',pref:'entre semana, después de las 19:00',win:[1140,1260],why:'3 sesiones pagadas que vencen en 3 semanas · 98 días sin venir'},
+ {cli:'karla',srv:'leg_ros',pref:'solo mañanas',win:[540,780]},
+ {cli:'sandra',srv:'versa_ff',pref:'cualquier tarde',win:[840,1260]}
+];
+const MOM=[
+ {t:'08:55',ttl:'Buenos días'},
+ {t:'11:00',ttl:'Llega Mariana'},
+ {t:'14:10',ttl:'Una cancelación'},
+ {t:'15:30',ttl:'Misma hora, clienta nueva'},
+ {t:'20:30',ttl:'Cierre del día'}
+];
+
+let S;
+function init(){
+ const pk=JSON.parse(JSON.stringify(PK0));
+ S={clock:t2m('08:55'),step:0,view:'cab',tab:'agenda',pk,pays:[],tasks:[],ghosts:[],wl:WL0.map(w=>Object.assign({st:'espera'},w)),
+  appts:A0.map(a=>{const o=Object.assign({},a);o.t=t2m(a.t);o.d=SRV[a.srv].d;o.cab=SRV[a.srv].cab;o.st=a.st||'conf';o.done=false;if(o.pk)o.ses=pk[o.pk].used+1;return o}),
+  cfdi:null,outbox:[],drawer:null,itzel:false,occ0:0,prevKpi:{},busy:false,sess:null,matches:null,opts:null,closed:false};
+ S.occ0=occ('cab','L');
+ $('feed').innerHTML='';$('trlog').innerHTML='';closeDrawer();
+}
+const active=()=>S.appts.filter(a=>a.st!=='cancel');
+const appt=id=>S.appts.find(a=>a.id===id);
+const cli=k=>CLI[k];
+function occ(key,val){const m=active().filter(a=>a[key]===val).reduce((s,a)=>s+a.d,0);return Math.round(m/DAY*100)}
+function load(e){return active().filter(a=>a.esp===e).reduce((s,a)=>s+a.d,0)}
+function conflicts(c,ignore){return active().filter(a=>a.id!==ignore&&a.t<c.t+c.d&&c.t<a.t+a.d&&(a.cab===c.cab||(c.esp&&a.esp===c.esp)))}
+function findSlots(srv,near,earliest){
+ const d=SRV[srv].d,cab=SRV[srv].cab,out=[];
+ const start=Math.max(OPEN,Math.ceil(earliest/15)*15,near-180);
+ for(let t=start;t+d<=CLOSE&&t<=near+180;t+=15){
+  const free=Object.keys(ESP).filter(e=>!conflicts({t,d,cab,esp:e}).length);
+  if(free.length)out.push({t,free,dist:Math.abs(t-near)});
+ }
+ out.sort((a,b)=>a.dist-b.dist||a.t-b.t);
+ return out;
+}
+function tagOf(k){if(k==='renata'&&S.appts.some(a=>a.cli==='renata'&&a.st!=='cancel'))return'vuelve';if(k==='itzel')return'nueva';return CLI[k].tag}
+function chipTag(k){const t=tagOf(k);return t?`<span class="chip ${TAGS[t][1]}">${TAGS[t][0]}</span>`:''}
+function ini(n){return n.split(' ').map(w=>w[0]).slice(0,2).join('')}
+
+/* trace + feed */
+function tr(html,cls){const d=document.createElement('div');d.className='ln';d.innerHTML=`<span class="ts">${m2t(S.clock)}</span>`+html.replace(/^(\S+)/,'<span class="k">$1</span>')+(cls?'':'');if(cls)d.classList.add(cls);$('trlog').appendChild(d);const t=$('trace');t.scrollTop=t.scrollHeight}
+function card(o){
+ const el=document.createElement('article');el.className='msg cur';el.id='card-'+o.id;
+ el.innerHTML=`<div class="mh"><span class="mt">${o.t}</span><b>${o.ttl}</b></div><div class="mb">${o.html}</div><div class="ma"></div>`;
+ const ma=el.querySelector('.ma');
+ (o.acts||[]).forEach(a=>{const b=document.createElement('button');b.type='button';b.className='act'+(a.primary?' primary':'');b.textContent=a.lbl;if(a.id)b.id=a.id;b.addEventListener('click',()=>a.fn(b));ma.appendChild(b)});
+ $('feed').querySelectorAll('.msg').forEach(m=>{m.classList.remove('cur');m.classList.add('old')});
+ $('feed').prepend(el);return el;
+}
+function addTo(id,html){const mb=document.querySelector('#card-'+id+' .mb');if(mb)mb.insertAdjacentHTML('beforeend',html)}
+function wa(dir,who,txt){return `<div class="wa ${dir}"><span class="who">${who}</span>${txt}</div>`}
+function task(id,txt){S.tasks.push({id,txt,done:false})}
+function done(id,note){const t=S.tasks.find(x=>x.id===id);if(t&&!t.done){t.done=true;t.note=note}}
+function disable(...ids){ids.forEach(i=>{const b=$(i);if(b)b.disabled=true})}
+
+/* day mechanics */
+function complete(a){
+ if(a.done||a.st==='cancel')return;
+ a.done=true;
+ if(a.pk){S.pk[a.pk].used++;S.pk[a.pk].last=0}
+ if(a.newPk){S.pk[a.newPk.id]={cli:a.cli,srv:a.srv,tot:a.newPk.tot,used:1,last:0}}
+ if(a.pay)S.pays.push({t:a.t+a.d,cli:a.cli,con:a.payTxt||SRV[a.srv].n,met:a.met,amt:a.pay,cfdi:a.cfdi?'pendiente':null,id:a.id});
+}
+function setClock(t){S.clock=typeof t==='string'?t2m(t):t;S.appts.slice().sort((x,y)=>x.t-y.t).forEach(a=>{if(a.t+a.d<=S.clock)complete(a)})}
+
+/* moments */
+async function m1(){
+ setClock('08:55');
+ const act=active(),nPk=act.filter(a=>a.pk).length,nM=act.filter(a=>a.memb).length,nP=act.filter(a=>a.pay&&!a.newc).length,nN=act.filter(a=>a.newc).length;
+ task('conf_beatriz','Beatriz Campos no ha confirmado la de las 14:30');
+ task('cuest_rocio','Rocío Navarro: falta el cuestionario de salud (17:00)');
+ task('cfdi_daniela','Daniela Cruz pidió factura del Hydrafacial');
+ card({id:'m1',t:'08:55',ttl:'Buenos días, Ana y Sofía',html:`<p>Hoy hay <b>${act.length} citas</b>: ${nPk} de paquete, ${nM} de membresía, ${nP} de pago y ${nN} valoración de una clienta nueva. Legacy está ocupado el <b>${occ('cab','L')}%</b> del día; Versa, el ${occ('cab','V')}%.</p><p>Tres cosas antes de abrir:</p><ul><li>Beatriz Campos (14:30, Legacy muslos, sesión 1 de 6) no ha confirmado: le reenvié el recordatorio con botón.</li><li>Rocío Navarro (17:00, valoración) no ha contestado el cuestionario de salud: se lo reenvié. Sin él, Ana no la pasa a cabina.</li><li>Daniela Cruz (13:00, Hydrafacial) pidió factura: su RFC y el uso de CFDI ya están en la ficha.</li></ul>`,acts:[{lbl:'Ver la cita de Rocío',fn:()=>openAppt('a12')}]});
+ tr(`crm.day_summary() → ${act.length} citas · ${nPk} paquete · ${nM} membresía · ${nP} pago · ${nN} nueva`);
+ const cx=act.reduce((n,a)=>n+conflicts(a,a.id).length,0);
+ tr(`rules.check_day() → <span class="ok">${cx} cruces de cabina o especialista</span>`);
+ tr('whatsapp.template("confirmar_cita", Beatriz) → reenviado · utility US$0.0085');
+ tr('whatsapp.template("cuestionario_salud", Rocío) → reenviado · utility US$0.0085');
+ tr('cfdi.precheck(Daniela) → <span class="ok">RFC y uso de CFDI en la ficha ✓</span>');
+}
+async function m2(){
+ setClock('11:00');
+ const b=appt('a09');b.st='conf';done('conf_beatriz','confirmó a las 09:12 con el botón');
+ tr('whatsapp.inbound(Beatriz) → botón «Confirmo» 09:12 · cita 14:30 confirmada');
+ tr('crm.check_in(cita=a04, vía="QR de recepción") → Mariana Ríos · cabina 2 · Sofía');
+ tr('crm.session.prefill(Mariana, IPL axilas) → última: nivel 3, sin molestia · nota «subir a 3.5»');
+ card({id:'m2',t:'11:00',ttl:'Mariana llegó',html:`<p>Hizo check-in con el código QR de recepción. Es su sesión <b>5 de 6</b> de IPL axilas con Sofía, en la cabina 2. El registro ya viene armado con lo de la vez pasada: Sofía solo confirma y dicta.</p><p style="color:var(--muted);font-size:12.5px">Además: Beatriz confirmó la de las 14:30 a las 09:12, con el botón del recordatorio.</p>`,acts:[{lbl:'Abrir el registro de la sesión',primary:true,id:'btnSess',fn:()=>openAppt('a04')}]});
+}
+function saveSession(){
+ const a=appt('a04');if(a.done)return;
+ const lv=($('lvl')&&$('lvl').value)||'3.5';
+ S.sess={lvl:lv};complete(a);
+ tr(`crm.session.close(a04, nivel=${esc(lv)}, reacción="enrojecimiento leve, cedió en 10 min") → <span class="ok">paquete 5 de 6</span>`);
+ tr('whatsapp.schedule("cuidados_despues_ipl", Mariana, 13:00) → programado');
+ tr('crm.next_window(Mariana, sesión 6) → 4–6 semanas · sábado 10:00 · Sofía');
+ addTo('m2',`<p class="res">✓ Guardado sin teclear: nivel ${esc(lv)}, reacción y recomendación quedan en el historial. Paquete: <b>5 de 6</b>. Los cuidados después del IPL le llegan por WhatsApp a las 13:00. Para la sesión 6, en cuatro a seis semanas: sábado a las 10:00 con Sofía, su horario de siempre; la propuesta queda lista para enviar.</p>`);
+ disable('btnSess');closeDrawer();render();
+}
+async function m3(){
+ setClock('14:10');
+ done('cuest_rocio','contestó a las 12:40 · Ana la revisó: puede pasar');
+ tr('intake.review(Rocío) → sin contraindicaciones · aprobado por Ana 12:52');
+ const a=appt('a16');a.st='cancel';
+ task('hueco','Hueco en Legacy 19:00–19:45 por cancelación');
+ tr('whatsapp.inbound(Laura) → intención: cancelar · cita 19:00');
+ tr('crm.cancel(a16, aviso=4 h 50 min) → política: primera cancelación tardía del año, <span class="ok">sin cargo</span> · la sesión 3 de 6 sigue en su paquete');
+ const slot={t:a.t,d:a.d,cab:'L'};
+ S.matches=S.wl.map(w=>{const s=SRV[w.srv];let ok=true,why=w.why||'';
+  if(s.cab!==slot.cab){ok=false;why='quiere '+s.sh+': es otro aparato'}
+  else if(slot.t<w.win[0]||slot.t+slot.d>w.win[1]){ok=false;why='prefiere '+w.pref}
+  return {w,ok,why}}).sort((x,y)=>y.ok-x.ok);
+ tr('waitlist.match(cabina 1, 19:00–19:45) → '+S.matches.map(m=>CLI[m.w.cli].n.split(' ')[0]+(m.ok?' <span class="ok">✓</span>':' <span class="bd">✕</span>')).join(' · '));
+ const top=S.matches.find(m=>m.ok);
+ card({id:'m3',t:'14:10',ttl:'Laura canceló la de las 19:00',html:wa('in','Laura Gómez · WhatsApp · 14:08','Hola, perdón 😔 me salió algo del trabajo y hoy no llego a las 7')+`<p>La recepcionista canceló la cita; la sesión 3 de 6 sigue en su paquete. Es su primera cancelación tardía del año: sin cargo, según la política.</p><p>Queda libre <b>Legacy 19:00–19:45 con Sofía</b>. La lista de espera, ordenada:</p><ul class="rank">${S.matches.map(m=>`<li class="${m.ok?'y':'n'}"><span><b>${CLI[m.w.cli].n}</b> · ${SRV[m.w.srv].sh}<span class="why">${m.why}</span></span></li>`).join('')}</ul>`,acts:[{lbl:'Ofrecer a '+CLI[top.w.cli].n.split(' ')[0]+' por WhatsApp',primary:true,id:'btnOffer',fn:offerRenata}]});
+}
+async function offerRenata(){
+ if(S.busy||appt('a17'))return;S.busy=true;disable('btnOffer');
+ addTo('m3',wa('out','Pandora · WhatsApp · 14:11','Renata 💜 Se liberó hoy a las 19:00 un espacio de Venus Legacy abdomen con Sofía. Sería tu sesión 4 de 6 y empezamos en nivel 2, como dejó anotado Ana. ¿Te lo aparto?'));
+ tr('whatsapp.send(Renata, oferta_hueco) → dentro de la ventana de 24 h · US$0.0085');
+ await wait(1300);
+ addTo('m3',wa('in','Renata Solís · WhatsApp · 14:16','¡Sí! Ahí estaré, gracias por acordarse 🙏'));
+ const c={t:t2m('19:00'),d:45,cab:'L',esp:'sofia'};
+ const cx=conflicts(c);
+ S.appts.push({id:'a17',t:c.t,d:45,srv:'leg_abd',cab:'L',esp:'sofia',cli:'renata',pk:'p_renata',ses:S.pk.p_renata.used+1,st:'conf',done:false,flash:true});
+ S.wl.find(w=>w.cli==='renata').st='agendada';
+ done('hueco','Renata lo tomó a las 14:16');
+ tr(`crm.book(Renata, cabina 1, 19:00, Sofía) → reglas: cabina libre ${cx.length?'✕':'✓'} · Sofía libre ✓ · paquete con saldo 3 ✓ · <span class="ok">agendada</span>`);
+ tr('crm.note.attach(a17, nota de Ana: «empezar en nivel 2») → visible para Sofía');
+ addTo('m3',`<p class="res">✓ Hueco recuperado en seis minutos, con una clienta que llevaba 98 días sin venir y tenía tres sesiones pagadas por vencer. La nota de Ana viaja con ella: Sofía verá «empezar en nivel 2» al abrir la cita.</p>`);
+ S.busy=false;render();
+}
+async function m4(){
+ setClock('15:30');S.itzel=true;S.view='cab';
+ task('itzel','Itzel Romero: elegir horario y pagar anticipo');
+ const want={t:t2m('19:00'),d:45,cab:'L'};
+ const cx=conflicts(want);
+ tr('whatsapp.inbound(Itzel, nueva, origen=Google Maps) → intención: agendar · Legacy abdomen · hoy ~19:00');
+ tr(`crm.book(Itzel, cabina 1, 19:00) → <span class="bd">✕ CONFLICTO: cabina 1 ocupada 19:00–19:45 (${cx.map(a=>CLI[a.cli].n).join(', ')})</span>`);
+ const raw=findSlots('val_abd',want.t,S.clock+30);
+ tr(`crm.find_slots(valoración + Legacy abdomen, cerca de 19:00, ±3 h, cada 15 min) → ${raw.length} huecos sin cruces`);
+ const opts=raw.slice(0,3).map(o=>{const esp=o.free.slice().sort((x,y)=>load(x)-load(y))[0];return {t:o.t,esp,free:o.free}});
+ S.opts=opts;
+ tr(`crm.assign() → menos carga hoy: Ana ${load('ana')} min · Sofía ${load('sofia')} min`);
+ S.ghosts=[{t:want.t,d:45,cab:'L',kind:'bad',lbl:'✕ 19:00 pedida por Itzel · cabina ocupada'}];
+ opts.forEach((o,i)=>{if(!S.ghosts.some(g=>g.kind==='opt'&&g.t<o.t+45&&o.t<g.t+45))S.ghosts.push({t:o.t,d:45,cab:'L',kind:'opt',lbl:`${m2t(o.t)} · ${ESP[o.esp].n} · libre`,i})});
+ const optTxt=opts.map(o=>m2t(o.t)).join(', ').replace(/, ([^,]*)$/,' o $1');
+ card({id:'m4',t:'15:30',ttl:'Una clienta nueva pide la misma hora',html:wa('in','Itzel Romero · WhatsApp · 15:29','Hola! Las encontré en Google Maps. ¿Tienen hoy algo de Venus Legacy para abdomen como a las 7?')+`<p class="warnbox">La recepcionista intentó apartar las 19:00, pero la cabina 1 ya es de Renata. La CRM no deja encimar dos citas en la misma cabina ni con la misma especialista, venga de quien venga la reserva.</p><p>Huecos más cercanos, sin cruzar nada; la especialista se elige por menor carga del día:</p>`+wa('out','Pandora · WhatsApp · 15:30',`¡Hola, Itzel! A las 19:00 ya está ocupada la cabina de Legacy. Hoy te puedo ofrecer ${optTxt}. La primera vez incluye valoración sin costo y, para apartar, pedimos un anticipo de $500.`),acts:opts.map((o,i)=>({lbl:`Itzel elige ${m2t(o.t)} con ${ESP[o.esp].n}`,primary:i===0,id:'opt'+i,fn:()=>chooseItzel(i)}))});
+}
+async function chooseItzel(i){
+ if(S.busy||appt('a18'))return;S.busy=true;
+ const o=S.opts[i];disable(...S.opts.map((_,j)=>'opt'+j));
+ const c={t:o.t,d:45,cab:'L',esp:o.esp};const cx=conflicts(c);
+ if(cx.length){tr('crm.book → <span class="bd">conflicto inesperado</span>');S.busy=false;return}
+ S.appts.push({id:'a18',t:o.t,d:45,srv:'val_abd',cab:'L',esp:o.esp,cli:'itzel',pay:1800,met:'tarjeta',dep:500,depPaid:false,newc:true,st:'conf',done:false,flash:true});
+ S.ghosts=[];
+ tr(`crm.book(Itzel, cabina 1, ${m2t(o.t)}, ${ESP[o.esp].n}) → <span class="ok">reglas ✓ · agendada · anticipo pendiente</span>`);
+ tr('payments.link(Itzel, $500, Mercado Pago) → enlace enviado');
+ addTo('m4',wa('in','Itzel Romero · WhatsApp · 15:33',`La de ${m2t(o.t)} porfa 🙏`));
+ addTo('m4',wa('out','Pandora · WhatsApp · 15:33',`Listo, Itzel: hoy a las ${m2t(o.t)} con ${ESP[o.esp].n}. Para apartar, el anticipo de $500 va en este enlace de Mercado Pago. Te mando también un cuestionario corto de salud para que ${ESP[o.esp].n} lo revise antes.`));
+ render();
+ await wait(1200);
+ const a=appt('a18');a.depPaid=true;
+ S.pays.push({t:t2m('15:41'),cli:'itzel',con:'Anticipo · valoración + Legacy abdomen',met:'Mercado Pago',amt:500,cfdi:null,id:'a18d'});
+ done('itzel','pagó el anticipo a las 15:41');
+ tr('payments.webhook(Mercado Pago) → <span class="ok">pagado $500 · 15:41</span> · conciliado con la cita');
+ tr('crm.client.create(Itzel, origen=Google Maps, consentimiento de datos ✓) → ficha nueva');
+ addTo('m4',`<p class="res">✓ Itzel pagó el anticipo a las 15:41. Ficha nueva con su origen (Google Maps) y el cuestionario de salud en camino. Legacy pasa a ${occ('cab','L')}% del día.</p>`);
+ S.busy=false;render();
+}
+async function m5(){
+ setClock('20:30');S.closed=true;
+ const act=active(),cx=S.appts.filter(a=>a.st==='cancel').length;
+ const tot=S.pays.reduce((s,p)=>s+p.amt,0);
+ const by={};S.pays.forEach(p=>by[p.met]=(by[p.met]||0)+p.amt);
+ const stalled=Object.entries(S.pk).filter(([k,p])=>p.used<p.tot&&p.last>30&&!active().some(a=>a.pk===k));
+ S.stalled=stalled.map(([k])=>k);
+ task('detenidas',`Paquetes detenidos: ${stalled.map(([k,p])=>CLI[p.cli].n.split(' ')[0]).join(' y ')}`);
+ tr(`crm.close_day() → ${act.length} atendidas · ${cx} cancelada · 0 faltas · cobrado ${money(tot)}`);
+ tr(`packages.stalled(más de 30 días, sin cita) → ${stalled.map(([k,p])=>CLI[p.cli].n+' '+p.used+'/'+p.tot+' · '+p.last+' días').join(' · ')}`);
+ card({id:'m5',t:'20:30',ttl:'Cierre del día',html:`<p><b>${act.length} citas atendidas</b>, ${cx} cancelada sin cargo y ninguna falta. Cobrado: <b>${money(tot)}</b> (${Object.entries(by).map(([m,v])=>m+' '+money(v)).join(' · ')}). Legacy cerró en <b>${occ('cab','L')}%</b> del día; empezó en ${S.occ0}%.</p><p>Queda por hacer:</p><ul><li>La factura de Daniela Cruz: los datos ya están, falta emitirla.</li><li>Dos paquetes llevan más de 30 días sin cita: ${stalled.map(([k,p])=>`${CLI[p.cli].n} (${SRV[p.srv].sh}, ${p.used} de ${p.tot}, ${p.last} días)`).join(' y ')}. Renata salió hoy de esa lista.</li></ul>`,acts:[{lbl:'Emitir la factura de Daniela',primary:true,id:'btnCfdi',fn:emitCfdi},{lbl:'Escribir a las detenidas',id:'btnStalled',fn:writeStalled}]});
+}
+function emitCfdi(){
+ if(S.cfdi)return;const p=S.pays.find(x=>x.cli==='daniela');
+ p.cfdi='emitida';S.cfdi='A3F1C9E2-5B7D-4E08-9C61-2D4B8F0E7A15';done('cfdi_daniela','emitida a las 20:31');disable('btnCfdi');
+ tr(`cfdi.issue(Daniela, ${money(p.amt)}, uso G03) → <span class="ok">timbrado · UUID ${S.cfdi.slice(0,8)}…</span>`);
+ tr('whatsapp.send(Daniela, PDF + XML) · email.send(Daniela) → enviados');
+ addTo('m5',`<p class="res">✓ Factura emitida y timbrada (UUID ${S.cfdi.slice(0,8)}…). Le llegó a Daniela por WhatsApp y por correo, en PDF y XML.</p>`);
+ render();
+}
+function writeStalled(){
+ if(S.outbox.length)return;disable('btnStalled');
+ S.outbox=S.stalled.map(k=>S.pk[k].cli);
+ done('detenidas','2 mensajes esperando aprobación en Slack');
+ tr('drafts.create(Gabriela, Patricia) → slack.post(#aprobaciones) · salen mañana 10:00 si Ana aprueba');
+ const g=CLI.gabriela.n.split(' ')[0];
+ addTo('m5',wa('out','Borrador para Gabriela · espera aprobación',`${g} 💜 Te escribo porque aún tienes 4 sesiones de Venus Legacy muslos. Si te acomoda, el sábado tengo 10:00 y 12:30. ¿Te aparto alguna?`)+`<p class="res">✓ Dos mensajes esperando aprobación de Ana en Slack. Si los aprueba, salen mañana a las 10:00.</p><p style="font-size:12.5px;color:var(--muted)">Fin del recorrido. «Reiniciar» empieza el día de nuevo.</p>`);
+ render();
+}
+const RUN=[m1,m2,m3,m4,m5];
+const AUTO=[null,()=>{if(!appt('a04').done)saveSession()},async()=>{if(!appt('a17'))await offerRenata()},async()=>{if(!appt('a18'))await chooseItzel(0)},async()=>{emitCfdi();writeStalled()}];
+async function next(){
+ if(S.busy||S.adv)return;S.adv=true;try{
+ if(S.step>=RUN.length){restart();return}
+ if(S.step>0&&AUTO[S.step-1])await AUTO[S.step-1]();
+ closeDrawer();
+ await RUN[S.step]();S.step++;render();
+ if(!FAST)window.scrollTo({top:0,behavior:'smooth'});
+ }finally{S.adv=false}
+}
+function restart(){init();RUN[0]();S.step=1;render()}
+
+/* drawer */
+function openAppt(id){S.drawer={a:id};renderDrawer()}
+function openClient(k){const a=S.appts.find(x=>x.cli===k&&x.st!=='cancel')||S.appts.find(x=>x.cli===k);S.drawer=a?{a:a.id}:{c:k};renderDrawer()}
+function closeDrawer(){if(!S)return;S.drawer=null;$('drawer').hidden=true;$('scrim').hidden=true}
+function dots(p,today){let h='';for(let i=1;i<=p.tot;i++)h+=`<i class="${i<=p.used?'on':(today&&i===p.used+1?'today':'')}"></i>`;return `<div class="dots">${h}</div>`}
+function stOf(a){
+ if(a.st==='cancel')return['cancelada','bad'];
+ if(a.done)return['terminada','ok'];
+ if(a.t<=S.clock&&S.clock<a.t+a.d)return['en cabina','or'];
+ if(a.st==='pend')return['por confirmar','warn'];
+ if(a.dep&&!a.depPaid)return['anticipo pendiente','warn'];
+ return['confirmada','ok'];
+}
+function renderDrawer(){
+ const D=S.drawer;if(!D){closeDrawer();return}
+ const a=D.a?appt(D.a):null,k=a?a.cli:D.c,c=CLI[k];
+ let h=`<div class="dh"><div class="av">${ini(c.n)}</div><div><div class="nm">${c.n}</div><div class="mt">${chipTag(k)} ${c.v?c.v+' visitas':'primera visita'} · llegó por ${c.o}</div></div></div>`;
+ if(a){const s=SRV[a.srv],st=stOf(a);
+  h+=`<div class="dsec"><h4>Cita de hoy</h4><div class="kv"><div><span>Hora</span><span>${m2t(a.t)}–${m2t(a.t+a.d)}</span></div><div><span>Servicio</span><span>${s.n}</span></div><div><span>Lugar</span><span>${CAB[a.cab].n} · ${CAB[a.cab].d}</span></div><div><span>Especialista</span><span>${ESP[a.esp].n}</span></div><div><span>Estado</span><span><span class="chip ${st[1]}">${st[0]}</span></span></div><div><span>Pago</span><span>${a.memb?'incluido en la membresía':a.pk?'sesión de paquete, ya pagada':(a.dep?`anticipo ${money(a.dep)} ${a.depPaid?'pagado':'pendiente'} · resto ${money(a.pay)}`:money(a.pay)+' · '+(a.payTxt?a.payTxt.toLowerCase()+' · ':'')+a.met)}</span></div></div></div>`;
+ }
+ const pks=Object.entries(S.pk).filter(([,p])=>p.cli===k);
+ if(pks.length){h+=`<div class="dsec"><h4>Paquetes</h4>`+pks.map(([id,p])=>{const today=a&&a.pk===id&&!a.done&&a.st!=='cancel';return `<div style="font-size:13px"><b>${SRV[p.srv].n}</b> · ${p.used} de ${p.tot} hechas${p.exp?' · '+p.exp:''}${dots(p,today)}</div>`}).join('<div style="height:8px"></div>')+`</div>`}
+ if(c.tag==='miembro')h+=`<div class="dsec"><h4>Membresía</h4><div style="font-size:13px"><b>Autocuidado</b> · activa · el ritual de cabina del mes está incluido</div></div>`;
+ const al=(c.alerts||[]).slice();
+ if(k==='rocio'&&!S.tasks.find(t=>t.id==='cuest_rocio'&&t.done))al.push(['bad','Cuestionario de salud sin contestar: sin él no pasa a cabina.']);
+ if(k==='rocio'&&S.tasks.find(t=>t.id==='cuest_rocio'&&t.done))al.push(['ok','Cuestionario contestado; Ana lo revisó: puede pasar.']);
+ if(k==='itzel')al.push(['warn','Primera visita: cuestionario de salud enviado; valoración antes de la sesión.']);
+ h+=`<div class="dsec"><h4>Lo que hay que saber</h4><div class="kv"><div><span>Prefiere</span><span>${c.pref}</span></div><div><span>Factura</span><span>${c.rfc?'RFC guardado':'sin RFC'}</span></div></div>${al.map(x=>`<div class="al ${x[0]}">${x[1]}</div>`).join('')}${c.note?`<div class="quote"><b>Nota de ${c.note[0]}:</b> «${c.note[1]}»</div>`:''}</div>`;
+ if(a&&a.id==='a04'&&!a.done&&a.t<=S.clock){
+  h+=`<div class="dsec"><h4>Registro de sesión · IPL axilas · 5 de 6</h4><ul class="chk"><li>Sin cera ni rastrillo 24 h antes: lo confirmó en el recordatorio</li><li>Retinol suspendido 5 días: lo confirmó en el recordatorio</li><li>Consentimiento de fotos vigente</li></ul><div class="fld"><label>Aparato</label><span>Venus Versa · cabina 2</span></div><div class="fld"><label for="lvl">Nivel</label><input id="lvl" value="3.5" inputmode="decimal"><small>la vez pasada: 3, sin molestia</small></div><div class="dict"><span class="mic">🎙 Nota dictada por Sofía · 0:14</span><p>«Toleró bien el 3.5, enrojecimiento leve que bajó en diez minutos. En la sexta mantener 3.5.»</p><div class="parsed"><span>reacción: <b>enrojecimiento leve, cedió en 10 min</b></span><span>próxima: <b>mantener 3.5</b></span></div></div><button type="button" class="act primary" id="btnSave">Terminar y guardar</button></div>`;
+ } else if(a&&a.id==='a04'&&a.done&&S.sess){
+  h+=`<div class="dsec"><h4>Sesión registrada</h4><div class="kv"><div><span>Nivel</span><span>${esc(S.sess.lvl)}</span></div><div><span>Reacción</span><span>enrojecimiento leve, cedió en 10 min</span></div><div><span>Próxima</span><span>mantener ${esc(S.sess.lvl)} · sábado 10:00 con Sofía</span></div></div></div>`;
+ }
+ $('dbody').innerHTML=h;$('drawer').hidden=false;$('scrim').hidden=false;
+ const sv=$('btnSave');if(sv)sv.addEventListener('click',saveSession);
+}
+
+/* render */
+function render(){renderSteps();renderTabs();renderView();renderKpi();renderWl();$('clock').innerHTML=`Ahora <b>${m2t(S.clock)}</b>`;
+ $('btnNext').textContent=S.step>=RUN.length?'Volver a empezar ↺':`Siguiente: ${MOM[S.step].t} · ${MOM[S.step].ttl} →`;
+ document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+ $('viewSeg').style.visibility=S.tab==='agenda'?'visible':'hidden';
+ if(S.drawer)renderDrawer();
+}
+function renderSteps(){$('stepper').innerHTML=MOM.map((m,i)=>`<div class="${i<S.step-1?'done':i===S.step-1?'cur':''}"><b>${m.t}${i<S.step-1?' ✓':''}</b>${m.ttl}</div>`).join('')}
+function renderTabs(){
+ const T=[['agenda','Agenda',active().length],['clientas','Clientas',visibleClients().length],['paquetes','Paquetes',Object.keys(S.pk).length],['caja','Caja',S.pays.length]];
+ $('tabs').innerHTML=T.map(t=>`<button type="button" role="tab" aria-selected="${S.tab===t[0]}" data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}<span class="cnt">${t[2]}</span></button>`).join('');
+}
+function renderView(){({agenda:viewAgenda,clientas:viewClientas,paquetes:viewPaquetes,caja:viewCaja})[S.tab]()}
+function viewAgenda(){
+ const byCab=S.view==='cab';
+ const cs=byCab?Object.keys(CAB).map(k=>[k,CAB[k].n,CAB[k].d,CAB[k].c]):Object.keys(ESP).map(k=>[k,ESP[k].n,'especialista','']);
+ const key=byCab?'cab':'esp';
+ let h=`<div class="calwrap"><div class="cal" style="--n:${cs.length}"><div class="gh"></div>`;
+ h+=cs.map(c=>{const o=occ(key,c[0]);return `<div class="ch ${c[3]}"><b>${c[1]}</b><span>${c[2]}</span><div class="ob"><i style="width:${o}%"></i></div><em>${o}% del día ${byCab?'ocupada':'con citas'}</em></div>`}).join('');
+ let g='';for(let hh=9;hh<=20;hh++)g+=`<span style="top:${(hh*60-OPEN)*PX}px">${String(hh).padStart(2,'0')}:00</span>`;
+ const nowTop=(S.clock-OPEN)*PX;
+ h+=`<div class="gut">${g}<span class="nowlbl" style="top:${nowTop}px">${m2t(S.clock)}</span></div>`;
+ cs.forEach(c=>{
+  const list=S.appts.filter(a=>a[key]===c[0]&&!(a.st==='cancel'&&active().some(b=>b[key]===c[0]&&b.t<a.t+a.d&&a.t<b.t+b.d))).sort((x,y)=>x.t-y.t);
+  let col=list.map(a=>apHTML(a,byCab)).join('');
+  if(byCab)S.ghosts.filter(gh=>gh.cab===c[0]).forEach(gh=>{const top=(gh.t-OPEN)*PX,ht=gh.d*PX-2;col+=gh.kind==='bad'?`<div class="ghost bad" style="top:${top}px;height:${ht}px"><span class="tag">${gh.lbl}</span></div>`:`<button type="button" class="ghost opt" data-opt="${gh.i}" style="top:${top}px;height:${ht}px">${gh.lbl} · elegir</button>`});
+  if(S.clock>=OPEN&&S.clock<=CLOSE)col+=`<div class="now" style="top:${nowTop}px"></div>`;
+  h+=`<div class="col">${col}</div>`;
+ });
+ h+=`</div></div><div class="legend"><span><i style="background:var(--l-bg);border-left:3px solid var(--l-bd)"></i>Venus Legacy</span><span><i style="background:var(--v-bg);border-left:3px solid var(--v-bd)"></i>Venus Versa</span><span><i style="background:var(--c-bg);border-left:3px solid var(--c-bd)"></i>Rituales e Hydrafacial</span><span>Atenuada: terminada · rayada: por confirmar o cancelada · contorno: en cabina</span></div>`;
+ $('view').innerHTML=h;
+ S.appts.forEach(a=>{a.flash=false});
+}
+function apHTML(a,byCab){
+ const s=SRV[a.srv],c=CLI[a.cli],st=stOf(a);
+ const cls=['ap',CAB[a.cab].c];
+ if(a.done)cls.push('done');if(a.st==='cancel')cls.push('cx');if(a.st==='pend'&&!a.done)cls.push('pend');if(st[0]==='en cabina')cls.push('in');if(a.d<=15)cls.push('short');if(a.flash)cls.push('flash');
+ const ses=a.pk?` · ${a.ses} de ${S.pk[a.pk].tot}`:a.memb?' · membresía':a.newc?' · nueva':'';
+ const where=byCab?'':CAB[a.cab].n.replace('Cabina','Cab.')+' · ';
+ const sym={terminada:'✓','en cabina':'en cabina','por confirmar':'por confirmar',cancelada:'cancelada','anticipo pendiente':'$ pendiente',confirmada:''}[st[0]];
+ const top=(a.t-OPEN)*PX,ht=a.d*PX-2;
+ const stHTML=sym?`<span class="st">${sym}</span>`:'';
+ if(a.d===30)return `<button type="button" class="${cls.join(' ')} mid" data-id="${a.id}" style="top:${top}px;height:${ht}px"><span class="nm"><span class="tm">${m2t(a.t)}</span> ${c.n}</span><span class="sv">${where}${s.sh}${ses} · ${byCab?ESP[a.esp].n:CAB[a.cab].n}</span>${stHTML}</button>`;
+ if(a.d<=15)return `<button type="button" class="${cls.join(' ')}" data-id="${a.id}" style="top:${top}px;height:${ht}px" title="${m2t(a.t)} ${c.n} · ${s.sh}"><span class="tm">${m2t(a.t)}</span><span class="nm">${c.n}</span><span class="sv">${where}${s.sh}${ses}</span>${stHTML}</button>`;
+ return `<button type="button" class="${cls.join(' ')}" data-id="${a.id}" style="top:${top}px;height:${ht}px"><span class="tm">${m2t(a.t)}–${m2t(a.t+a.d)} · ${byCab?ESP[a.esp].n:CAB[a.cab].n}</span><span class="nm">${c.n}</span><span class="sv">${where}${s.sh}${ses}</span>${stHTML}</button>`;
+}
+function visibleClients(){return Object.keys(CLI).filter(k=>k!=='itzel'||S.itzel)}
+function viewClientas(){
+ const q=(S.q||'').toLowerCase();
+ const ks=visibleClients().filter(k=>!q||CLI[k].n.toLowerCase().includes(q));
+ const row=k=>{const c=CLI[k],a=S.appts.find(x=>x.cli===k&&x.st!=='cancel');const p=Object.values(S.pk).find(x=>x.cli===k);
+  const meta=a?`hoy ${m2t(a.t)} · ${SRV[a.srv].sh}`:(S.wl.find(w=>w.cli===k)?'en lista de espera':'sin cita hoy');
+  return `<button type="button" class="crow" data-c="${k}"><div class="av">${ini(c.n)}</div><div><div class="nm">${c.n} ${chipTag(k)}</div><div class="mt">${meta}${p?` · paquete ${p.used}/${p.tot}`:''}</div></div></button>`};
+ $('view').innerHTML=`<div class="pane"><h3>Clientas</h3><p class="lede">Una sola ficha por clienta, con todo lo que pasa en WhatsApp, en cabina y en caja. Escribe para filtrar; un clic abre la ficha.</p><label class="search"><span aria-hidden="true">⌕</span><input id="q" placeholder="Buscar por nombre" value="${esc(S.q||'')}" aria-label="Buscar clienta"></label><div class="clist">${ks.map(row).join('')||'<div class="empty">Nadie con ese nombre.</div>'}</div></div>`;
+ const inp=$('q');inp.addEventListener('input',()=>{S.q=inp.value;viewClientas();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
+}
+function pkState(k,p){
+ if(p.used>=p.tot)return['completo','mut'];
+ const a=S.appts.find(x=>x.pk===k&&x.st!=='cancel');
+ if(a)return a.done?['vino hoy','ok']:['cita hoy','or'];
+ if(p.last>30)return['detenido','bad'];
+ return['al día','ok'];
+}
+function viewPaquetes(){
+ const rows=Object.entries(S.pk).sort((x,y)=>(pkState(...y)[0]==='detenido')-(pkState(...x)[0]==='detenido')||y[1].last-x[1].last).map(([k,p])=>{const st=pkState(k,p);
+  return `<tr class="click" data-c="${p.cli}"><td>${CLI[p.cli].n}</td><td>${SRV[p.srv].sh}</td><td><div class="prog"><div class="pb"><i style="width:${p.used/p.tot*100}%"></i></div><span>${p.used} de ${p.tot}</span></div></td><td class="n">${p.last===0?'hoy':p.last+' días'}</td><td><span class="chip ${st[1]}">${st[0]}</span>${p.exp&&st[0]!=='vino hoy'?` <span class="chip warn">${p.exp}</span>`:''}</td></tr>`}).join('');
+ $('view').innerHTML=`<div class="pane"><h3>Paquetes y membresías</h3><p class="lede">Cada sesión que se registra en cabina descuenta del paquete. Un paquete con más de 30 días sin visita y sin cita queda «detenido» y el asistente propone escribirle antes de que venza.</p><div class="tw"><table><tr><th>Clienta</th><th>Tratamiento</th><th>Avance</th><th class="n">Última visita</th><th>Estado</th></tr>${rows}<tr class="click" data-c="ximena"><td>Ximena Lara</td><td>Membresía Autocuidado</td><td><span class="chip ok">activa</span></td><td class="n">${appt('a14').done?'hoy':'12 días'}</td><td><span class="chip ${appt('a14').done?'ok':'or'}">${appt('a14').done?'ritual del mes usado':'ritual hoy'}</span></td></tr></table></div></div>`;
+}
+function viewCaja(){
+ const P=S.pays.slice().sort((x,y)=>x.t-y.t);const tot=P.reduce((s,p)=>s+p.amt,0);
+ const by={};P.forEach(p=>by[p.met]=(by[p.met]||0)+p.amt);
+ const rows=P.map(p=>`<tr class="click" data-c="${p.cli}"><td class="n">${m2t(p.t)}</td><td>${CLI[p.cli].n}</td><td>${p.con}</td><td>${p.met}</td><td class="n">${money(p.amt)}</td><td>${p.cfdi?`<span class="chip ${p.cfdi==='emitida'?'ok':'warn'}">CFDI ${p.cfdi}</span>`:'<span class="chip mut">sin factura</span>'}</td></tr>`).join('');
+ $('view').innerHTML=`<div class="pane"><h3>Caja de hoy</h3><p class="lede">Cada cobro nace de una cita: al terminarla, el monto, la forma de pago y la factura ya están ahí. Los anticipos por Mercado Pago se concilian solos.</p>${P.length?`<div class="methods"><div><b>${money(tot)}</b><span>cobrado hoy</span></div>${Object.entries(by).map(([m,v])=>`<div><b>${money(v)}</b><span>${m}</span></div>`).join('')}</div><div class="tw"><table><tr><th class="n">Hora</th><th>Clienta</th><th>Concepto</th><th>Forma</th><th class="n">Monto</th><th>Factura</th></tr>${rows}<tr class="tot"><td></td><td colspan="3">Total</td><td class="n">${money(tot)}</td><td></td></tr></table></div>`:'<div class="empty">Todavía no hay cobros hoy: aparecen al terminar cada cita. El anticipo de Rocío Navarro ($500) se cobró antes, al agendar.</div>'}</div>`;
+}
+function renderKpi(){
+ const act=active(),dn=act.filter(a=>a.done).length,tot=S.pays.reduce((s,p)=>s+p.amt,0),open=S.tasks.filter(t=>!t.done).length;
+ const K=[['citas',act.length,'citas hoy',`${dn} terminadas`],['cob',money(tot),'cobrado',`${S.pays.length} cobros`],['leg',occ('cab','L')+'%','Legacy ocupado',`empezó en ${S.occ0}%`],['pend',open,'pendientes',open?'abajo, en la lista':'todo resuelto']];
+ $('kpi').innerHTML=K.map(k=>`<div class="${S.prevKpi[k[0]]!==undefined&&S.prevKpi[k[0]]!==k[1]?'bump':''}"><b>${k[1]}</b><span>${k[2]}</span><em>${k[3]}</em></div>`).join('');
+ K.forEach(k=>S.prevKpi[k[0]]=k[1]);
+ $('tasks').innerHTML=S.tasks.slice().sort((x,y)=>x.done-y.done).map(t=>`<li class="${t.done?'ok':''}"><span>${t.txt}${t.done&&t.note?`<small>${t.note}</small>`:''}</span></li>`).join('');
+}
+function renderWl(){
+ $('wl').innerHTML=S.wl.map(w=>`<li><span><b>${CLI[w.cli].n}</b><span class="mt">${SRV[w.srv].sh} · ${w.pref}</span></span>${w.st==='agendada'?'<span class="chip ok">agendada hoy 19:00</span>':'<span class="chip mut">esperando</span>'}</li>`).join('');
+}
+
+/* events */
+document.addEventListener('click',e=>{
+ const ap=e.target.closest('.ap');if(ap){openAppt(ap.dataset.id);return}
+ const op=e.target.closest('.ghost.opt');if(op){chooseItzel(+op.dataset.opt);return}
+ const cr=e.target.closest('[data-c]');if(cr&&!e.target.closest('#dbody')){openClient(cr.dataset.c);return}
+ const tb=e.target.closest('#tabs button');if(tb){S.tab=tb.dataset.t;render();return}
+ const vb=e.target.closest('#viewSeg button');if(vb){S.view=vb.dataset.v;render();return}
+});
+$('btnNext').addEventListener('click',next);
+$('btnReset').addEventListener('click',restart);
+$('btnTrace').addEventListener('click',()=>{const t=$('trace');t.hidden=!t.hidden;$('btnTrace').classList.toggle('on',!t.hidden)});
+$('dx').addEventListener('click',closeDrawer);$('scrim').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+window.addEventListener('error',e=>{$('selftest').textContent+=' JSERROR:'+e.message});
+
+/* start */
+init();RUN[0]();S.step=1;render();
+
+(async()=>{
+ if(UPTO>1){for(let i=1;i<UPTO;i++)await next();
+  if(Q.get('trace')==='1'){$('trace').hidden=false;$('btnTrace').classList.add('on')}
+  if(Q.get('tab')){S.tab=Q.get('tab');render()}
+  if(Q.get('view')){S.view=Q.get('view');render()}
+  if(Q.get('open'))openAppt(Q.get('open'));
+ }
+ if(!AUTOTEST)return;
+ const R=[];const ok=(c,m)=>R.push((c?'ok ':'FAIL ')+m);
+ try{
+  openAppt('a12');ok(!$('drawer').hidden,'drawer opens');closeDrawer();
+  await next(); // m2
+  openAppt('a04');ok(!!$('btnSave'),'session form shown');$('btnSave').click();
+  ok(S.pk.p_mariana.used===5,'Mariana package 5/6');
+  await next(); // m3
+  ok(appt('a16').st==='cancel','Laura cancelled');
+  ok(S.matches&&S.matches[0].w.cli==='renata'&&S.matches.filter(m=>m.ok).length===1,'waitlist ranks only Renata');
+  await offerRenata();
+  const r=appt('a17');ok(r&&r.t===1140&&r.cab==='L'&&r.esp==='sofia'&&r.ses===4,'Renata booked 19:00 cab1 Sofía s4');
+  await next(); // m4
+  ok(conflicts({t:1140,d:45,cab:'L'}).length===1,'19:00 conflicts');
+  ok(S.opts.length===3&&m2t(S.opts[0].t)==='19:45'&&S.opts[0].esp==='sofia','first option 19:45 Sofía ('+S.opts.map(o=>m2t(o.t)+o.esp).join(',')+')');
+  ok(S.opts.every(o=>!conflicts({t:o.t,d:45,cab:'L',esp:o.esp}).length),'options conflict-free');
+  ok(document.querySelectorAll('.ghost.opt').length>=1&&document.querySelectorAll('.ghost.bad').length===1,'ghosts drawn');
+  await chooseItzel(0);ok(appt('a18')&&appt('a18').depPaid,'Itzel booked and paid');
+  await next(); // m5
+  emitCfdi();writeStalled();
+  let cross=0;active().forEach(a=>cross+=conflicts(a,a.id).length);ok(cross===0,'no overlaps in the day');
+  ok(active().every(a=>a.done),'all done at close');
+  const tot=S.pays.reduce((s,p)=>s+p.amt,0);ok(tot===23100,'cobrado 23,100 (got '+tot+')');
+  ok(S.pays.find(p=>p.cli==='daniela').cfdi==='emitida','CFDI emitted');
+  ok(S.tasks.every(t=>t.done),'no open tasks');
+  ok(S.stalled.join()==='p_gabriela,p_patricia','stalled = Gabriela, Patricia');
+  ok(occ('cab','L')===44&&S.occ0===38,'Legacy 38% → 44%');
+  for(const t of ['clientas','paquetes','caja','agenda']){S.tab=t;render()}
+  S.view='esp';render();ok(document.querySelectorAll('.col').length===2,'specialist view');S.view='cab';render();
+  ok(document.querySelectorAll('.crow').length===0,'tabs render');
+  ok(S.step===5&&/Volver/.test($('btnNext').textContent),'end state');
+ }catch(err){R.push('FAIL exception '+err.message)}
+ const f=R.filter(x=>x.startsWith('FAIL'));
+ $('selftest').textContent=(f.length?'SELFTEST FAIL ':'SELFTEST OK ')+(R.length-f.length)+'/'+R.length+' | '+R.join(' | ')+$('selftest').textContent;
+})();
+})();
+</script>
+</body>
+</html>
